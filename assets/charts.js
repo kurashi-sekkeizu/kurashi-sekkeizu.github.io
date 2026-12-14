@@ -42,6 +42,8 @@
     t.textContent = text;
     return t;
   }
+  // 文字のおおよその幅。画面に置く前（PDF・縮小した見本）にも要るので、描かずに見積もる
+  const textWidth = (text, size) => [...text].reduce((w, c) => w + (c.charCodeAt(0) < 256 ? 0.62 : 1), 0) * size;
   function h(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -203,15 +205,50 @@
     const last = s0[n - 1];
     const lx = fr.cx(n - 1), lyv = ys.f(last.balance);
     svgEl("circle", { cx: lx, cy: lyv, r: 4, fill: COLOR.balance, stroke: COLOR.surface, "stroke-width": 2 }, svg);
-    svgText({ x: lx - 6, y: lyv + (lyv < T + 24 ? 16 : -8), "text-anchor": "end", "font-size": 12, fill: COLOR.ink, "font-weight": 700 }, `${last.age}歳 ${KSX.balanceText(last)}`, svg);
+    // グラフの中の文字は、線にもほかの文字にも触れない場所のうち、指している点にいちばん近いところへ置く。
+    // 以前は「点の少し上」に決め打ちしていて、下がっていく線と重なって読めなかった（2026-12-13）
+    const lines = [s0, sR].filter(Boolean).map((points) => points.map((p, i) => [fr.cx(i), ys.f(p.balance)]));
+    const taken = [];   // 先に置いた文字と点の場所 { x0, x1, y0, y1 }
+    const boxOf = (x, y, w) => ({ x0: x - w, x1: x, y0: y - 13, y1: y + 4 });   // x は文字の右端、y は文字の下端の線
+    const clear = (c) => taken.every((t) => t.x1 < c.x0 || t.x0 > c.x1 || t.y1 < c.y0 || t.y0 > c.y1)
+      && lines.every((pts) => pts.every(([bx, by], i) => {
+        if (i === 0) return true;
+        const [ax, ay] = pts[i - 1];
+        if (bx < c.x0 || ax > c.x1) return true;
+        // 文字の幅に入っているぶんだけの、線の高さの範囲
+        const at = (q) => ay + (by - ay) * (Math.min(Math.max(q, ax), bx) - ax) / (bx - ax);
+        return Math.max(at(c.x0), at(c.x1)) < c.y0 || Math.min(at(c.x0), at(c.x1)) > c.y1;
+      }));
+    // 点 (px, py) を指す文字を置く。maxX は文字の右端の限界、fallback はどこにも空きが無いときの場所（白い縁取りで読めるようにしてある）
+    function placeLabel(text, px, py, maxX, fallback) {
+      const w = textWidth(text, 12) + 4;
+      let best = null;
+      for (let x = maxX; x - w >= fr.L; x -= 4) {
+        for (let y = T + 12; y <= H - B - 4; y += 2) {
+          const c = boxOf(x, y, w);
+          const dx = Math.max(c.x0 - px, px - c.x1, 0), dy = Math.max(c.y0 - py, py - c.y1, 0);
+          const d = Math.hypot(dx, dy);
+          // 同じ近さなら、点の真横・真上に中心が寄っているほう
+          const score = d + Math.abs((c.x0 + c.x1) / 2 - px) * 0.05 + Math.abs(y - 4 - py) * 0.05;
+          if (d >= 6 && (best === null || score < best.score) && clear(c)) best = { x, y, score };
+        }
+      }
+      const pos = best || fallback;
+      taken.push(boxOf(pos.x, pos.y, w));
+      svgText({ x: pos.x, y: pos.y, "text-anchor": "end", "font-size": 12, fill: COLOR.ink, "font-weight": 700, stroke: COLOR.surface, "stroke-width": 3, "paint-order": "stroke" }, text, svg);
+    }
+    if (ys.lo < 0) taken.push(boxOf(fr.L + 6 + textWidth("⚠ マイナス（不足）", 11), H - B - 8, textWidth("⚠ マイナス（不足）", 11)));
+    taken.push({ x0: lx - 5, x1: lx + 5, y0: lyv - 5, y1: lyv + 5 });
 
     if (r.sim0.shortageAge !== null) {
       const si = s0.findIndex((p) => p.age === r.sim0.shortageAge);
       const sx = fr.cx(si), sy = ys.f(0);
       svgEl("circle", { cx: sx, cy: sy, r: 5, fill: COLOR.critical, stroke: COLOR.surface, "stroke-width": 2 }, svg);
-      const leftSide = sx > fr.W * 0.6;
-      svgText({ x: sx + (leftSide ? -8 : 8), y: sy - 8, "text-anchor": leftSide ? "end" : "start", "font-size": 12, fill: COLOR.ink, "font-weight": 700 }, `⚠ ${r.sim0.shortageAge}歳で不足`, svg);
+      taken.push({ x0: sx - 6, x1: sx + 6, y0: sy - 6, y1: sy + 6 });
+      const text = `⚠ ${r.sim0.shortageAge}歳で不足`;
+      placeLabel(text, sx, sy, W - 2, { x: Math.min(W - 2, sx + 8 + textWidth(text, 12)), y: sy - 8 });
     }
+    placeLabel(`${last.age}歳 ${KSX.balanceText(last)}`, lx, lyv, lx - 6, { x: lx - 6, y: lyv + (lyv < T + 24 ? 16 : -8) });
     drawXAxis(svg, fr, s0, H - B);
     const cross = addCrosshair(svg, fr, T, H - B);
     return { svg, fr, cross };

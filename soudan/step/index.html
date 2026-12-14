@@ -7,7 +7,7 @@
 <title>質問｜くらしの設計図</title>
 <meta name="google-site-verification" content="jntYeujTZa7djhCeI4bXONFyIVFQTXFFajI_V447P28">
 <link rel="canonical" href="https://kurashi-sekkeizu.github.io/soudan/step/">
-<link rel="stylesheet" href="/assets/style.css?v=4aca26">
+<link rel="stylesheet" href="/assets/style.css?v=347fee">
 </head>
 <body class="has-lock">
 <header class="app-header">
@@ -190,13 +190,19 @@
     det.open = moreOpen.has(groupKey);
     slot.appendChild(det);
     try {
-      KSD.build(d, { only: g.keys, onChange: () => { /* 保存は KSD 側で行う */ } }).mount(body);
+      KSD.build(d, { only: g.keys, onChange: () => queueMicrotask(onFoldChange) }).mount(body);
     } catch (err) {
       slot.replaceChildren();
       KS.showCalcFailure(slot, err);
     }
   }
   const moreOpen = new Set();
+
+  function drawQuestions(e) {
+    const title = e.title ? `<h1 style="font-size:1.1rem;color:var(--muted)">${KS.esc(e.title)}</h1>` : "";
+    questionsHTML = questionsOf(e);
+    document.getElementById("screen").innerHTML = title + questionsHTML;
+  }
 
   function render(focus) {
     const e = flow[idx];
@@ -214,8 +220,7 @@
       }
       document.getElementById("more").replaceChildren();
     } else {
-      const title = e.title ? `<h1 style="font-size:1.1rem;color:var(--muted)">${KS.esc(e.title)}</h1>` : "";
-      screenEl.innerHTML = title + e.qs.map(control).join("");
+      drawQuestions(e);
       renderDetail(e.group);
     }
     showCount();
@@ -310,6 +315,32 @@
     noteFlowChange(prevIds);
   }
 
+  // かんたんの「詳しい条件」の中には、上の質問と同じ欄（配偶者・お子さん・住まいなど）もある。
+  // そこで答えを変えたら、上の質問も描き直す。以前は何もしておらず、上には前の答えが残り、
+  // 増えた質問（お子さんの予定の時期など）を出さないまま次へ進めて、確認画面で初めて「まだ答えていない」と言っていた（2026-12-13）。
+  // KSD は知らせたあとにも答えを直す（内訳の合計に合わせて生活費の帯を変える）ので、その処理が終わってから呼ぶ（queueMicrotask）。
+  // 折りたたみは触らない（操作している場所と開き具合を保つ）。上の高さが変わったぶんは、画面の位置を合わせる
+  let questionsHTML = "";
+  const questionsOf = (e) => e.qs.map(control).join("");
+  function onFoldChange() {
+    const prevIds = flow.map((x) => x.id);
+    const curId = flow[idx].id;
+    flow = buildFlow();
+    const i = flow.findIndex((x) => x.id === curId);
+    if (i < 0) return;
+    idx = i;
+    const html = questionsOf(flow[idx]);
+    if (html !== questionsHTML) {
+      const slot = document.getElementById("more");
+      const before = slot.getBoundingClientRect().top;
+      drawQuestions(flow[idx]);
+      document.getElementById("err").hidden = true;
+      window.scrollBy({ top: slot.getBoundingClientRect().top - before, behavior: "instant" });
+    }
+    showCount();
+    noteFlowChange(prevIds);
+  }
+
   // 入力のたびに回答を保存（画面は勝手に進めない）
   document.getElementById("screen").addEventListener("change", (e) => {
     const t = e.target;
@@ -358,6 +389,7 @@
         document.querySelector(`input[name="${q.id}"][value="${t.value}"]`)?.focus();
       } else if (now) {
         idx = Math.max(0, flow.indexOf(now));
+        questionsHTML = questionsOf(now);   // 描き直していなくても、いま画面に出ている答えに合わせておく（onFoldChange が見比べる）
       }
       showCount();
       noteFlowChange(prevIds);

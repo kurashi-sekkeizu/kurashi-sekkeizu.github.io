@@ -68,6 +68,14 @@ main.wrap { padding-block: 20px 40px; }
 .nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .9rem; }
 .nav a { color: var(--ink); text-decoration: none; }
 .nav a:hover { text-decoration: underline; }
+/* 狭い幅では、サイト名とメニューを1行ずつに分ける。横に並べたままだと幅が足りず、
+   「くらしの／設計図」とメニューの両方が2行に割れていた（2026-12-13） */
+.site-header .brand, .site-header .nav a { white-space: nowrap; }
+@media (max-width: 600px) {
+  .site-header .wrap { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding-block: 6px 4px; }
+  .site-header .nav { justify-content: space-between; gap: 0 6px; font-size: .84rem; }
+  .site-header .nav a { padding: 5px 0; }
+}
 
 /* 個別の層ヘッダー */
 .app-header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
@@ -174,7 +182,8 @@ body.has-lock { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
 .start-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
 .start-card { display: block; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px; text-decoration: none; color: var(--ink); }
 .start-card:hover { border-color: var(--accent); }
-.start-card b { display: block; font-size: 1.02rem; color: var(--accent); margin-bottom: 4px; }
+/* 見出しの太字だけ。説明文の中の太字にまで効かせると、その前後で改行される（2026-12-13） */
+.start-card > b { display: block; font-size: 1.02rem; color: var(--accent); margin-bottom: 4px; }
 .start-card span { font-size: .88rem; color: var(--muted); line-height: 1.7; }
 
 /* PDFの見本（作り物ではなく、ある例で実際に計算した結果を縮小して見せる） */
@@ -543,6 +552,9 @@ table.data.wide { min-width: 560px; }
    スマホの幅で実際に起きていた（652px → 31px。2026-10-03 利用者の指摘） */
 .option-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
 .option-row > .option { flex: 1 1 auto; min-width: 0; }
+/* 「？」（30px）のぶんを空けた幅から広げる。auto のままだと、文の長い選択肢で「？」が次の行に落ち、
+   どの選択肢の説明か分からなくなる（2026-12-13）。開いた「？」は幅100%を求めるので、今までどおり下に折り返す */
+.option-row > .option:not(:last-child) { flex-basis: calc(100% - 36px); }
 .opt-help { flex: none; }
 .opt-help > summary {
   list-style: none; cursor: pointer; width: 30px; height: 30px; margin-top: 8px;
