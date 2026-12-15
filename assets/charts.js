@@ -307,6 +307,69 @@
     return d;
   }
 
+  const balanceLegend = (r) => [{ type: "line", color: COLOR.balance, label: "運用しない場合" }].concat(
+    r.simR ? [{ type: "dash", color: COLOR.scenario, label: `年${r.ret}%で運用した場合（保証されません）` }] : [],
+    [{ type: "band", color: COLOR.critical, label: "支出が収入を上回る年（貯蓄が減る）" }]);
+
+  // 描く幅が変わったら描き直す
+  function watchSize(el, draw) {
+    draw();
+    if (!window.ResizeObserver) return;
+    let raf = 0;
+    new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }).observe(el);
+  }
+
+  // 結果画面の先頭の、操作なしの貯蓄残高のグラフ。年ごとの内訳は「お金の流れ」の章（mount）で見る
+  function mountBalance(root, r) {
+    const box = h("div", "viz-box");
+    root.replaceChildren(legend(balanceLegend(r)), box);
+    let lastW = 0;
+    watchSize(root, () => {
+      const W = Math.max(260, Math.floor(box.clientWidth));
+      if (W === lastW) return;
+      lastW = W;
+      box.replaceChildren(balanceChart(r, W).svg);
+    });
+  }
+
+  // トップの、例の家庭の見通し。藍色の地に白い線で、細かい目盛りは省く（数字は計算の結果そのもの）
+  function heroChart(r) {
+    const pts = r.sim0.points, n = pts.length, W = 360, H = 214, L = 8, R = 8, T = 34, B = 24;
+    const INK = "#ffffff", SUB = "#c9d8e4", BAD = "#ffb4a8", GROUND = "#123c60";
+    const vals = pts.map((p) => p.balance), lo = Math.min(0, ...vals), hi = Math.max(100, ...vals);
+    const X = (i) => L + (W - L - R) * i / (n - 1), Y = (v) => T + (H - T - B) * (hi - v) / (hi - lo);
+    const short = r.sim0.shortageAge, y0 = Y(0);
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `例の家庭の貯蓄残高の見通しのグラフ。${pts[0].age}歳から${pts[n - 1].age}歳まで。${KSX.conclusionText(r)}。` });
+    const line = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p.balance).toFixed(1)).join("");
+    // 0円より上（残高あり）と下（不足）を塗り分ける
+    const area = (f) => pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(f(p.balance)).toFixed(1)).join("") + `L${X(n - 1)},${y0}L${X(0)},${y0}Z`;
+    svgEl("path", { d: area((v) => Math.max(0, v)), fill: INK, "fill-opacity": 0.14 }, svg);
+    svgEl("path", { d: area((v) => Math.min(0, v)), fill: BAD, "fill-opacity": 0.25 }, svg);
+    const mark = (ev, label) => {
+      if (!ev || ev.offset <= 0 || ev.offset >= n) return;
+      const x = X(ev.offset);
+      svgEl("line", { x1: x, x2: x, y1: 20, y2: H - B, stroke: SUB, "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
+      svgText({ x, y: 14, "text-anchor": "middle", "font-size": 12, fill: INK }, label, svg);
+    };
+    const all = r.lanes.reduce((xs, l) => xs.concat(l.events), []);
+    mark(all.find((e) => e._stage === "univ"), "大学入学");
+    mark(r.lanes[0].events.find((e) => e._ev === "retire"), "定年");
+    svgEl("line", { x1: L, x2: W - R, y1: y0, y2: y0, stroke: SUB }, svg);
+    svgEl("path", { d: line, fill: "none", stroke: INK, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    svgText({ x: L, y: y0 + 14, "font-size": 11, fill: SUB }, "0円", svg);
+    if (short !== null) {
+      const i = pts.findIndex((p) => p.age === short), left = X(i) > W / 2;
+      svgEl("circle", { cx: X(i), cy: y0, r: 6, fill: BAD, stroke: GROUND, "stroke-width": 2 }, svg);
+      svgText({ x: X(i) + (left ? -10 : 10), y: left ? y0 + 21 : y0 - 12, "text-anchor": left ? "end" : "start", "font-size": 14, "font-weight": 700, fill: BAD }, `${short}歳で不足`, svg);
+    }
+    pts.forEach((p, i) => {
+      const end = i === 0 ? "start" : i === n - 1 ? "end" : "middle";
+      if (end === "middle" && (p.age % 10 !== 0 || i < 5 || i > n - 6)) return;
+      svgText({ x: X(i), y: H - 6, "text-anchor": end, "font-size": 11, fill: SUB }, `${p.age}歳`, svg);
+    });
+    return svg;
+  }
+
   // 結果画面に組み込む（操作つき）
   function mount(root, r) {
     root.replaceChildren();
@@ -320,9 +383,7 @@
       },
       {
         title: "貯蓄残高の推移", sub: "各年の終わりの残高（万円）", build: balanceChart,
-        legend: [{ type: "line", color: COLOR.balance, label: "運用しない場合" }].concat(
-          r.simR ? [{ type: "dash", color: COLOR.scenario, label: `年${r.ret}%で運用した場合（保証されません）` }] : [],
-          [{ type: "band", color: COLOR.critical, label: "支出が収入を上回る年（貯蓄が減る）" }]),
+        legend: balanceLegend(r),
       },
     ];
 
@@ -403,11 +464,7 @@
       });
     });
 
-    draw();
-    if (window.ResizeObserver) {
-      let raf = 0;
-      new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }).observe(root);
-    }
+    watchSize(root, draw);
   }
 
   // PDF（印刷）用：操作なしのグラフ
@@ -424,5 +481,5 @@
     return wrap.innerHTML;
   }
 
-  window.KSV = { mount, staticHTML, COLOR };
+  window.KSV = { mount, mountBalance, heroChart, staticHTML, COLOR };
 })();

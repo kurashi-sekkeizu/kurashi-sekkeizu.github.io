@@ -162,9 +162,36 @@ body.has-lock { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
 .badge.pub { background: var(--pub-bg); color: var(--pub-ink); border: 1px solid #9bb8d3; }
 
 /* トップ */
-.hero { padding: 28px 0 8px; }
-.hero h1 { font-size: 1.7rem; }
-.hero .lead { color: var(--muted); }
+/* 最初の画面は設計図（青焼き）の見立て。濃い藍の地に、白い方眼と白い線（2026-12-14） */
+.hero {
+  background-color: #123c60; color: #fff; padding: 26px 16px 28px;
+  background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.hero-in { max-width: 1040px; margin: 0 auto; display: grid; gap: 14px 40px; }
+.hero-in > * { min-width: 0; }
+.hero h1 { font-size: 1.75rem; margin: 0 0 10px; }
+.hero .lead { color: #dbe6ef; margin: 0; line-height: 1.7; }
+.hero .btn { background: #fff; border-color: #fff; color: #123c60; }
+.hero :focus-visible { outline-color: #ffd166; }
+.hero-fig { margin: 0; }
+.hero-fig[hidden] { display: none; }
+.hero-fig-title { font-weight: 700; font-size: .95rem; margin: 0 0 4px; line-height: 1.5; }
+/* 計算が終わるまでの場所を先に空けておく（下のボタンが動かないように） */
+.hero-chart { aspect-ratio: 360 / 214; }
+.hero-chart svg { display: block; width: 100%; height: auto; }
+.hero figcaption, .hero-note { color: #dbe6ef; font-size: .84rem; line-height: 1.7; }
+.hero figcaption { margin-top: 6px; }
+.hero-note { margin: 10px 0 0; }
+.top-body { padding-bottom: 40px; }
+@media (min-width: 900px) {
+  .hero { padding-block: 52px; }
+  .hero-in { grid-template-columns: 5fr 7fr; grid-template-rows: auto auto; }
+  .hero h1 { font-size: 2.1rem; }
+  .hero-head { align-self: end; }
+  .hero-go { align-self: start; }
+  .hero-fig { grid-column: 2; grid-row: 1 / span 2; }
+}
 .feature-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .feature-list li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
 .feature-list b { color: var(--accent); margin-right: 6px; }
@@ -178,7 +205,6 @@ body.has-lock { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
 /* トップの導線 */
 .btn-hero { min-height: 64px; font-size: 1.1rem; box-shadow: none; }
 .btn-hero .sub { font-size: .8rem; }
-.ready { background: #fffdf5; border: 1px solid #e4dfc9; border-radius: var(--radius); padding: 10px 14px; font-size: .9rem; line-height: 1.7; margin: 10px 0 0; }
 .start-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
 .start-card { display: block; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px; text-decoration: none; color: var(--ink); }
 .start-card:hover { border-color: var(--accent); }
@@ -323,6 +349,26 @@ details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary::after { content: "＋"; color: var(--accent); font-size: 1.2rem; }
 details.fold[open] > summary::after { content: "－"; }
 details.fold > .body { padding: 0 16px 16px; }
+
+/* 結果の先頭：結論・グラフ・仮の値（2026-12-14） */
+.conclusion { background: var(--card); border: 1px solid var(--line-strong); padding: 16px; margin: 10px 0 12px; }
+.conclusion > h2 { font-size: 1.35rem; margin: 0 0 4px; }
+.conclusion-weather { margin: 0 0 12px; font-size: .95rem; }
+.prov { padding: 0; }
+.prov > summary { cursor: pointer; padding: 10px 14px; min-height: 44px; }
+.prov-more { margin-left: 8px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.prov > ul { margin: 0; padding: 0 14px 12px 34px; line-height: 1.7; }
+/* 根拠の章。見出しの下に、何が入っているかを1行そえる */
+.basis { background: var(--card); border: 1px solid var(--line); }
+.basis + .basis { margin-top: 10px; }
+.basis > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+.basis > summary::-webkit-details-marker { display: none; }
+.basis > summary::after { content: "＋"; color: var(--accent); font-size: 1.2rem; grid-column: 2; grid-row: 1 / span 2; }
+.basis[open] > summary::after { content: "－"; }
+.basis > summary h3 { font-size: 1rem; margin: 0; }
+.basis > summary small { grid-column: 1; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.basis > .body { padding: 0 16px 16px; }
+#app > section, #conclusion, .basis { scroll-margin-top: 64px; }
 /* 見出しの列に最低幅を持たせる。値が長いと auto の列が幅を取り切り、見出しが縦1列に潰れた（2026-10-30） */
 .kv { display: grid; grid-template-columns: minmax(7em, 1fr) auto; gap: 4px 12px; font-size: .95rem; }
 .kv .v { text-align: right; font-variant-numeric: tabular-nums; }

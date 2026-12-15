@@ -7,7 +7,7 @@
 <title>くらしの設計図</title>
 <meta name="google-site-verification" content="jntYeujTZa7djhCeI4bXONFyIVFQTXFFajI_V447P28">
 <link rel="canonical" href="https://kurashi-sekkeizu.github.io/">
-<link rel="stylesheet" href="/assets/style.css?v=347fee">
+<link rel="stylesheet" href="/assets/style.css?v=590b2c">
 </head>
 <body>
 <header class="site-header">
@@ -19,16 +19,28 @@
   </div>
 </header>
 
-<main class="wrap">
+<main>
   <section class="hero">
-    <h1>これからのお金、<br>いつ・何を考えればいい？</h1>
-    <p class="lead">家族・収入・住まいについて答えると、将来の見通しと「まずやること」がわかります。</p>
-    <a class="btn btn-hero" href="/soudan/">相談スタート<span class="sub">（約5分・登録不要）</span></a>
-    <p class="ready"><b>手ぶらでOK。</b>わからない項目は「わからない」を選べば、一般的な目安で計算します。<br>
-      <span class="muted small">源泉徴収票・ねんきん定期便・保険証券が手元にあると、より正確になります（なくても最後まで進めます）。</span></p>
-    <p class="note lock small" style="margin-top:10px">🔒 入力内容はこの端末の中だけで計算し、送信しません。</p>
+    <div class="hero-in">
+      <div class="hero-head">
+        <h1>これからのお金、<br>いつ・何を考えればいい？</h1>
+        <p class="lead">家族・収入・住まいについて答えると、将来の見通しと「まずやること」がわかります。</p>
+      </div>
+      <figure class="hero-fig" id="hero-fig">
+        <p class="hero-fig-title">答えると、こんな見通しが出ます（38歳・会社員の家庭の例）</p>
+        <div class="hero-chart" id="hero-chart"></div>
+        <figcaption>貯蓄残高の見通し。38歳・会社員・配偶者と子ども2人・住宅ローンあり・生活費 月18〜21万円の例を、実際に計算したものです。</figcaption>
+      </figure>
+      <div class="hero-go">
+        <a class="btn btn-hero" href="/soudan/">相談スタート<span class="sub">（約5分・登録不要）</span></a>
+        <p class="hero-note">🔒 入力内容はこの端末の中だけで計算し、送信しません。<br>
+          わからない項目は「わからない」で進めます。書類がなくても最後までできます。</p>
+      </div>
+    </div>
   </section>
+  <noscript><style>.hero-fig { display: none; }</style></noscript>
 
+  <div class="wrap top-body">
   <section class="section">
     <h2 class="section-title">わかること</h2>
     <ul class="feature-list">
@@ -45,7 +57,7 @@
         <div class="pdf-frame"><div class="memo" id="pdf-preview2" aria-hidden="true"></div></div>
       </div>
       <p class="small muted">こんなPDFができあがります（A4・2〜4ページ。印刷して相談に持っていけます）。左が1ページ目、<b>右が「お金の流れと貯蓄の見通し」のグラフのページ</b>です。<br>
-        上の見本は、<b>38歳・会社員・配偶者と子ども2人・住宅ローンあり</b>の場合の例です。</p>
+        上の見本は、<b>38歳・会社員・配偶者と子ども2人・住宅ローンあり・生活費 月18〜21万円</b>の場合の例です。</p>
     </div>
   </section>
 
@@ -67,7 +79,7 @@
         <span>「遺族年金って何？」から読みたい方へ。<br>解説を読んでから整理に進めます。</span>
       </a>
     </div>
-    <p class="muted small" style="margin-top:8px">①で始めても、あとから②の条件を足せます。途中で切り替えられます。</p>
+    <p class="muted small" style="margin-top:8px">①で始めても、あとから②の条件を足せます。途中で切り替えられます。<br>源泉徴収票・ねんきん定期便・保険証券が手元にあると、より正確になります（なくても最後まで進めます）。</p>
   </section>
 
   <section class="section">
@@ -89,6 +101,7 @@
   <section class="section">
     <a class="btn btn-hero" href="/soudan/">相談スタート<span class="sub">（約5分・登録不要・手ぶらでOK）</span></a>
   </section>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -104,18 +117,18 @@
 <script src="/assets/model/yearly.js?v=6019b7"></script>
 <script src="/assets/model/metrics.js?v=e20ef0"></script>
 <script src="/assets/view/marks.js?v=77fe38"></script>
-<script src="/assets/view/explain.js?v=0dc5f3"></script>
+<script src="/assets/view/explain.js?v=2ebae7"></script>
 <script src="/assets/calc.js?v=908bac"></script>
-<script src="/assets/summary.js?v=7e73bc"></script>
-<script src="/assets/charts.js?v=de2920"></script>
+<script src="/assets/summary.js?v=97d771"></script>
+<script src="/assets/charts.js?v=1a3089"></script>
 <script src="/assets/memo.js?v=2c335f"></script>
 <script>
 (function () {
   "use strict";
-  // PDFの見本は、作り物ではなく「ある例で実際に計算した結果」を出す。
+  // 最初の画面のグラフとPDFの見本は、作り物ではなく「ある例で実際に計算した結果」を出す。
   // 失敗しても、トップページ自体は壊さない
   const box = document.getElementById("pdf-preview");
-  if (!box) return;
+  const heroFig = document.getElementById("hero-fig");
   try {
     const d = KS.empty();
     // 見本の答えは、質問の画面で選べる値だけにする（質問の画面が保存するのと同じ形。common.js の型の検査に通る）。
@@ -126,12 +139,13 @@
       kids: "yes", kidsCount: 2, kidsAges: [8, 5], eduPlan: "public",
       home: "loan", homeType: "house", cars: "1", otherLoan: "no",
       insured: ["death"], insuredDeathBand: "b2",
-      living: "l7", savings: "s3", worries: ["edu", "retire"],
+      living: "l5", savings: "s3", worries: ["edu", "retire"],
     };
     window.KS_PDF_SAMPLE = Object.freeze(Object.assign({}, SAMPLE));
     Object.assign(d.answers, SAMPLE);
     d.pdf.sections = ["todo", "plan"];   // 年表とグラフのページも見せる
     const r = KSC.compute(d);
+    document.getElementById("hero-chart").appendChild(KSV.heroChart(r));
     const html = KSM.memoHTML(r, d, d.answers);
     box.innerHTML = html;
     // 1枚目＝印刷の1ページ目、2枚目＝2ページ目（グラフのページ）。
@@ -149,6 +163,7 @@
       box2.style.marginTop = "-" + Math.round(cut * scale) + "px";
     }, 0);
   } catch (e) {
+    if (!document.querySelector("#hero-chart svg")) heroFig.hidden = true;   // 計算できないときは、空の枠を残さない
     box.innerHTML = '<p class="small muted" style="margin:0">見本を表示できませんでした。</p>';
   }
 })();

@@ -33,7 +33,7 @@
       card.appendChild(h("b", null, t.title));
       card.appendChild(h("p", "small", t.reason));
       c.appendChild(card);
-      c.appendChild(h("p", "small muted", "ほかの項目は、下の「まずやること」で順に確認できます。"));
+      c.appendChild(h("p", "small muted", "ほかの項目は、上の「まずやること」で順に確認できます。"));
       box.appendChild(c);
     } else if (rain === 0) {
       const c = h("div", "advice advice-sun");
@@ -57,18 +57,52 @@
     return box;
   }
 
+  // 「雨 2・くもり 1」。結論と天気予報の見出しで同じものを使う
+  function weatherCounts(r) {
+    const count = (k) => r.forecast.filter((f) => f.weather === k).length;
+    return ["rain", "cloud", "sun"].filter(count).map((k) => `${WEATHER[k].name} ${count(k)}`).join("・");
+  }
+
+  // ── 結論（結果画面の先頭）：いつ足りなくなるか・天気の数・貯蓄残高のグラフ ──
+  function conclusion(r, onMore) {
+    const box = h("section", "conclusion");
+    box.id = "conclusion";
+    box.appendChild(h("h2", null, KSX.conclusionText(r)));
+    box.appendChild(h("p", "conclusion-weather", `家計の天気：${weatherCounts(r)}`));
+    box.appendChild(h("h3", "viz-title", "貯蓄残高の推移"));
+    box.appendChild(h("p", "viz-sub", "各年の終わりの残高（万円）"));
+    const fig = h("div", "conclusion-chart");
+    box.appendChild(fig);
+    const b = h("button", "linkbtn", "収入と支出の内訳も見る ↓");
+    b.type = "button";
+    b.addEventListener("click", onMore);
+    box.appendChild(b);
+    return box;
+  }
+
+  // ── 仮の値の一覧（1行に畳む。消さない） ──
+  function provisional(r) {
+    const det = h("details", "note warn prov");
+    const sum = h("summary", null, "⚠ " + KSX.provisionalHead(r));
+    sum.appendChild(h("span", "prov-more", "どの項目か見る"));
+    det.appendChild(sum);
+    const ul = h("ul");
+    r.provisional.forEach((t) => ul.appendChild(h("li", null, t)));
+    det.appendChild(ul);
+    return det;
+  }
+
   // ── 見通しの天気（一覧は短く、押すと説明） ──
   function forecast(r, onJump) {
     const box = h("div", "forecast");
     const worst = r.forecast.reduce((w, f) => (WEATHER[f.weather].rank > WEATHER[w].rank ? f.weather : w), "sun");
-    const count = (k) => r.forecast.filter((f) => f.weather === k).length;
 
     const head = h("div", "fc-head fc-" + worst);
     const big = h("div", "fc-head-icon", WEATHER[worst].icon);
     big.setAttribute("aria-hidden", "true");
     const hb = h("div");
     hb.appendChild(h("div", "fc-head-sub", "あなたの家計の天気予報"));
-    hb.appendChild(h("div", "fc-head-main", ["rain", "cloud", "sun"].filter((k) => count(k)).map((k) => `${WEATHER[k].name} ${count(k)}`).join("・")));
+    hb.appendChild(h("div", "fc-head-main", weatherCounts(r)));
     head.append(big, hb);
     box.appendChild(head);
 
@@ -566,7 +600,7 @@
       det.appendChild(inner);
       box.appendChild(det);
     }
-    box.appendChild(h("p", "small", "少ない費目もふくめて全部並べたものは、下の「家計調査の平均との見比べ」にあります。"));
+    box.appendChild(h("p", "small", "少ない費目もふくめて全部並べたものは、上の「家計調査の平均と見比べる」にあります。"));
     return box;
   }
 
@@ -775,5 +809,5 @@
     return box;
   }
 
-  window.KSR = { forecast, costs, costTable, lifeTable, advice, compare, review, reviewItems, notIncluded, notIncludedItems, notIncludedList, WEATHER };
+  window.KSR = { conclusion, provisional, forecast, costs, costTable, lifeTable, advice, compare, review, reviewItems, notIncluded, notIncludedItems, notIncludedList, WEATHER };
 })();

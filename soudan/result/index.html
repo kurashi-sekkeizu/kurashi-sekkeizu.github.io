@@ -7,7 +7,7 @@
 <title>あなたの設計図｜くらしの設計図</title>
 <meta name="google-site-verification" content="jntYeujTZa7djhCeI4bXONFyIVFQTXFFajI_V447P28">
 <link rel="canonical" href="https://kurashi-sekkeizu.github.io/soudan/result/">
-<link rel="stylesheet" href="/assets/style.css?v=347fee">
+<link rel="stylesheet" href="/assets/style.css?v=590b2c">
 </head>
 <body class="has-lock">
 <header class="app-header">
@@ -45,10 +45,10 @@
 <script src="/assets/model/yearly.js?v=6019b7"></script>
 <script src="/assets/model/metrics.js?v=e20ef0"></script>
 <script src="/assets/view/marks.js?v=77fe38"></script>
-<script src="/assets/view/explain.js?v=0dc5f3"></script>
+<script src="/assets/view/explain.js?v=2ebae7"></script>
 <script src="/assets/calc.js?v=908bac"></script>
-<script src="/assets/charts.js?v=de2920"></script>
-<script src="/assets/summary.js?v=7e73bc"></script>
+<script src="/assets/charts.js?v=1a3089"></script>
+<script src="/assets/summary.js?v=97d771"></script>
 <script>
 (function () {
   const loaded = KS.loadOrRestart();
@@ -138,69 +138,79 @@
       { id: "ask", title: "専門家に聞くこと", html: `<ul>${r.ask.map((x) => `<li>${esc(x.q)}<br><span class="muted small">相談先の例：${esc(x.who)}</span></li>`).join("")}</ul><p class="small">自分で書き足したいことは、PDF作成の画面で追加できます。</p>` },
     ];
 
+    // 並びは「結論 → やること → 見通し → 根拠」。根拠の5つの章は畳んでおく（2026-12-14 利用者の選択。UI検討書 §8.30）
     app.innerHTML = `
       <h1>あなたの設計図</h1>
       <p class="muted" style="margin-bottom:6px">${dateStr}時点の目安</p>
-      ${r.provisional.length ? `<p class="note warn">⚠ 仮の値を含みます：${esc(r.provisional.join("、"))}</p>` : ""}
+      <div id="conclusion-slot"></div>
 
-<section class="section" id="forecast-block">
-        <h2 class="section-title">① 見通し</h2>
+      <section class="section">
+        <h2 class="section-title">まずやること${top3.length ? `　${top3.length}つ` : ""}</h2>
+        ${top3.length ? top3.map(todoCard).join("") : '<p class="card">いま特に急ぐことは見つかりませんでした。</p>'}
+      </section>
+
+      <section class="section" id="forecast-block">
+        <h2 class="section-title">見通し</h2>
         <p class="small muted" style="margin-bottom:8px">言葉がわからないときは <a href="/learn/">やさしく学ぶ</a> で確認できます。</p>
         <div id="forecast"></div>
         <div id="advice" class="section" style="margin-top:12px"></div>
       </section>
 
-<section class="section" id="viz-block">
-        <h2 class="section-title">② お金の流れ</h2>
-        <p class="small muted" style="margin-bottom:8px">グラフを触る（またはキーボードの矢印キー）と、その年の内訳が出ます。</p>
-        <div id="viz"></div>
-        <details class="fold" style="margin-top:8px">
-          <summary>収入をどう計算しているか</summary>
+      <section class="section" id="basis-block">
+        <h2 class="section-title">根拠をくわしく見る</h2>
+        <details class="basis" id="viz-block" data-sec="viz">
+          <summary><h3>お金の流れ</h3><small>収入と支出、貯蓄残高の推移のグラフ</small></summary>
           <div class="body">
-            <ol>${incomeSteps(r)}</ol>
-            <p class="small muted">この積み上げの結果なので、前提が少し違うだけで先の金額は大きく変わります。<b>遠い将来の金額は、額そのものより「増えるのか・減るのか」を見てください。</b></p>
+            <p class="small muted" style="margin-bottom:8px">グラフを触る（またはキーボードの矢印キー）と、その年の内訳が出ます。</p>
+            <div id="viz"></div>
+            <details class="fold" style="margin-top:8px">
+              <summary>収入をどう計算しているか</summary>
+              <div class="body">
+                <ol>${incomeSteps(r)}</ol>
+                <p class="small muted">この積み上げの結果なので、前提が少し違うだけで先の金額は大きく変わります。<b>遠い将来の金額は、額そのものより「増えるのか・減るのか」を見てください。</b></p>
+              </div>
+            </details>
+            <p class="small" style="margin-top:8px">前提：物価上昇 年${esc(d.assumptions.inflation)}% ／ 運用 年${esc(d.assumptions.ret)}% ／ 収入 ${esc(incomeAssumption(r))}　<button type="button" class="linkbtn" data-open-sheet>前提を変える</button>　<button type="button" class="linkbtn" data-fix-work>収入の見込みを変える</button></p>
+            ${r.incomeCheck && r.incomeCheck.far ? `<p class="note warn small">⚠ いまの年収は、同じ年齢の平均（約${r.incomeCheck.avg}万円）の<b>${r.incomeCheck.ratio}倍</b>です。「年齢に応じて」は<b>平均と同じ増え方の割合</b>を、いまの年収に掛けています（平均の金額に置きかえてはいません）。平均から離れているほど、実際とずれやすくなります。<button type="button" class="linkbtn" data-fix-work>「いまのまま」に変える</button></p>` : ""}
           </div>
         </details>
-        <p class="small" style="margin-top:8px">前提：物価上昇 年${esc(d.assumptions.inflation)}% ／ 運用 年${esc(d.assumptions.ret)}% ／ 収入 ${esc(incomeAssumption(r))}　<button type="button" class="linkbtn" data-open-sheet>前提を変える</button>　<button type="button" class="linkbtn" data-fix-work>収入の見込みを変える</button></p>
-        ${r.incomeCheck && r.incomeCheck.far ? `<p class="note warn small">⚠ いまの年収は、同じ年齢の平均（約${r.incomeCheck.avg}万円）の<b>${r.incomeCheck.ratio}倍</b>です。「年齢に応じて」は<b>平均と同じ増え方の割合</b>を、いまの年収に掛けています（平均の金額に置きかえてはいません）。平均から離れているほど、実際とずれやすくなります。<button type="button" class="linkbtn" data-fix-work>「いまのまま」に変える</button></p>` : ""}
-      </section>
-
-      <section class="section">
-        <h2 class="section-title">③ まずやること${top3.length ? `　${top3.length}つ` : ""}</h2>
-        ${top3.length ? top3.map(todoCard).join("") : '<p class="card">いま特に急ぐことは見つかりませんでした。</p>'}
-      </section>
-
-<section class="section" id="timeline-block">
-        <h2 class="section-title">④ ライフプラン表</h2>
-        <div id="timeline"></div>
-      </section>
-
-<section class="section" id="costs-block">
-        <h2 class="section-title">⑤ 計算に使っている毎月の支出（いま）</h2>
-        <p class="small">グラフのもとになっている、いまの支出です。実際と<b>月2万円以上違う項目</b>は、押して「くわしく入力で直す」へ。</p>
-        <div id="costs"></div>
-        <details class="fold" id="cost-table-fold" style="margin-top:12px">
-          <summary>年ごとに見る（費目×年の表）</summary>
-          <div class="body" id="cost-table"></div>
+        <details class="basis" id="timeline-block" data-sec="timeline">
+          <summary><h3>ライフプラン表</h3><small>年ごとの、家族の年齢と出来事</small></summary>
+          <div class="body">
+            <div id="timeline"></div>
+          </div>
         </details>
-      </section>
-
-<section class="section" id="compare-block">
-        <h2 class="section-title">⑥ 家計調査の平均と見比べる</h2>
-        <p class="small">同じくらいの世帯の平均と並べます。<b>多い・少ないは、良い・悪いではありません。</b></p>
-        <div id="compare"></div>
-      </section>
-
-<section class="section" id="notinc-block">
-        <h2 class="section-title">⑦ この計算に入れていないこと</h2>
-        <div id="notinc"></div>
+        <details class="basis" id="costs-block" data-sec="costs">
+          <summary><h3>計算に使っている毎月の支出（いま）</h3><small>支出の内訳。実際と違うところは直せます</small></summary>
+          <div class="body">
+            <p class="small">グラフのもとになっている、いまの支出です。実際と<b>月2万円以上違う項目</b>は、押して「くわしく入力で直す」へ。</p>
+            <div id="costs"></div>
+            <details class="fold" id="cost-table-fold" style="margin-top:12px">
+              <summary>年ごとに見る（費目×年の表）</summary>
+              <div class="body" id="cost-table"></div>
+            </details>
+          </div>
+        </details>
+        <details class="basis" id="compare-block" data-sec="compare">
+          <summary><h3>家計調査の平均と見比べる</h3><small>同じくらいの世帯の平均と、費目ごとに並べます</small></summary>
+          <div class="body">
+            <p class="small">同じくらいの世帯の平均と並べます。<b>多い・少ないは、良い・悪いではありません。</b></p>
+            <div id="compare"></div>
+          </div>
+        </details>
+        <details class="basis" id="notinc-block" data-sec="notinc">
+          <summary><h3>この計算に入れていないこと</h3><small>結果を見るときに知っておきたい前提</small></summary>
+          <div class="body">
+            <div id="notinc"></div>
+          </div>
+        </details>
       </section>
 
       <div class="section"><a class="btn" href="/soudan/pdf/">PDFで保存・印刷する</a></div>
 
       <section class="section">
         <h2 class="section-title">くわしく見る</h2>
-        ${sections.map((s) => `<details class="fold" data-sec="${s.id}" ${openState.has(s.id) ? "open" : ""}><summary>${esc(s.title)}</summary><div class="body">${s.html}</div></details>`).join("")}
+        ${sections.map((s) => `<details class="fold" data-sec="${s.id}"><summary>${esc(s.title)}</summary><div class="body">${s.html}</div></details>`).join("")}
       </section>
 
       <section class="section">
@@ -214,6 +224,17 @@
 
       <p class="disclaimer">この結果は一般的な計算による目安で、特定の商品をすすめるものではありません。運用成果を保証するものでもありません。運営者は保険代理店・金融機関ではありません。<a href="/about/">このサイトについて</a></p>`;
 
+    // 根拠の章は、開いてから見せる（閉じたまま運ぶと、何も見えない所に着く）
+    const openBasis = (id) => {
+      const det = document.getElementById(id);
+      det.open = true;
+      det.scrollIntoView({ behavior: "smooth", block: "start" });
+      det.querySelector("summary").focus({ preventScroll: true });
+    };
+    const slot = document.getElementById("conclusion-slot");
+    slot.appendChild(KSR.conclusion(r, () => openBasis("viz-block")));
+    KSV.mountBalance(slot.querySelector(".conclusion-chart"), r);
+    if (r.provisional.length) slot.appendChild(KSR.provisional(r));
     KSV.mount(document.getElementById("viz"), r);
     document.getElementById("forecast").appendChild(KSR.forecast(r, (target) => {
       if (target === "estimate") {
@@ -222,7 +243,7 @@
         openState.add("estimate");
         det.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
-        document.getElementById(target === "costs" ? "costs-block" : "viz-block").scrollIntoView({ behavior: "smooth", block: "start" });
+        openBasis(target === "costs" ? "costs-block" : "viz-block");
       }
     }));
     document.getElementById("costs").appendChild(KSR.costs(r, A, (section) => {
@@ -248,9 +269,17 @@
       try { sessionStorage.setItem("ks-open-section", section); } catch (e) { /* 保存できなくても画面は開く */ }
       location.href = "/soudan/detail/";
     }, d.answers));
-    app.querySelectorAll("details.fold").forEach((el) => el.addEventListener("toggle", () => {
-      el.open ? openState.add(el.dataset.sec) : openState.delete(el.dataset.sec);
-    }));
+    // 入力を確かめてほしい注意書きがある章は、閉じていても分かるように見出しに印を付ける
+    // （「見比べる」の注意は統計の集計数の話で、確かめる入力が無いので付けない）
+    app.querySelectorAll("#viz-block, #costs-block").forEach((el) => {
+      if (el.querySelector(".body .note.warn")) el.querySelector("summary h3").insertAdjacentHTML("beforeend", ' <span class="badge warn">⚠ 確認</span>');
+    });
+    app.querySelectorAll("details[data-sec]").forEach((el) => {
+      if (openState.has(el.dataset.sec)) el.open = true;   // 前提を変えて計算し直しても、開いていた章は開いたまま
+      el.addEventListener("toggle", () => {
+        el.open ? openState.add(el.dataset.sec) : openState.delete(el.dataset.sec);
+      });
+    });
     app.querySelectorAll("[data-open-sheet]").forEach((b) => b.addEventListener("click", openSheet));
     app.querySelectorAll("[data-fix-work]").forEach((b) => b.addEventListener("click", () => {
       try { sessionStorage.setItem("ks-open-section", "work"); } catch (e) { /* 保存できなくても画面は開く */ }
@@ -321,7 +350,7 @@
       });
       KS.save(d);
       render();
-      document.getElementById("viz-block").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("conclusion").scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 

@@ -1049,6 +1049,11 @@
     return { head, lead };
   }
 
+  /** 結果画面の先頭の結論。グラフの「◯歳で不足」と同じ値（運用しない場合の shortageAge）から作る */
+  const conclusionText = (r) => (r.sim0.shortageAge !== null ? `${r.sim0.shortageAge}歳で貯蓄が不足する見込み` : `${endAge()}歳まで貯蓄が続く見込み`);
+  /** 仮の値の一覧を畳んだときの1行。一覧の1行に数字が2つ以上入ることがあるので、「項目」で数える */
+  const provisionalHead = (r) => `目安（仮の値）で計算した項目が${r.provisional.length}件あります`;
+
   /** 計算の層の結果（Plan と要約）に、文を付ける */
   function describe(plan, model, m, sim0) {
     const tl = timelineOf(plan, model, m.lanes, sim0);
@@ -1065,7 +1070,7 @@
   }
 
   window.KSX = {
-    describe, provisionalText, loanMismatchText, paidOffText, homeSummaryNote, deathBreakdownRows, costShown, COST_KEYS, manRange, pctRange, eventText, timelineOf, todoText, insuranceText, askText, forecastText, insuranceNote,
+    describe, conclusionText, provisionalHead, provisionalText, loanMismatchText, paidOffText, homeSummaryNote, deathBreakdownRows, costShown, COST_KEYS, manRange, pctRange, eventText, timelineOf, todoText, insuranceText, askText, forecastText, insuranceNote,
     spanText, periodText, man1, approx, sickGapText, balanceText, pensionChoiceNote, balanceCell, adviceFixes, adviceLead, INFLATION_CHOICES, deathRange, retireGapText, retireBasisText, minusText, spendScope, NO_SHORT, incomeSteps, curveNoteText, inflationScopeNote, disabilityRowText, LIVING_LABELS, INF_LABELS, UNIV_NAMES, dataVal, rule, BIRTH_AGE, MONTHS, PCT,
     assumptionTables, notIncluded, NOT_INCLUDED_MARKS, NOT_INCLUDED_LEGEND, inflationTargetsText, incomeAssumptionText, disabilityBasisText, sickPeriodText, endAge, pensionAge,
   };
