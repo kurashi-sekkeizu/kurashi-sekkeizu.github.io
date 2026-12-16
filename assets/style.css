@@ -168,6 +168,14 @@ body.has-lock { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
   background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px);
   background-size: 24px 24px;
 }
+/* トップだけ、メニューを藍の地に続けて置く。白い帯が浮いて見え、PC幅ではサイト名と見出しの左端が
+   約180pxずれていた（2026-12-16）。幅は .hero-in と同じにして左端をそろえる */
+.site-header.on-hero { background: #123c60; border-bottom: 1px solid #ffffff24; }
+.site-header.on-hero .wrap { max-width: 1040px; box-sizing: content-box; }
+.site-header.on-hero .brand { color: #fff; }
+.site-header.on-hero .brand::before { color: #9cc3e6; }
+.site-header.on-hero .nav a { color: #dbe6ef; }
+.site-header.on-hero :focus-visible { outline-color: #ffd166; }
 .hero-in { max-width: 1040px; margin: 0 auto; display: grid; gap: 14px 40px; }
 .hero-in > * { min-width: 0; }
 .hero h1 { font-size: 1.75rem; margin: 0 0 10px; }
