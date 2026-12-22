@@ -704,6 +704,8 @@ table.data.wide { min-width: 560px; }
 .detail-legend { font-size: .95rem; font-weight: 700; margin-bottom: 0; }
 .detail-item { margin-top: 10px; }
 .badge.set { background: var(--accent-weak); color: var(--accent); border: 1px solid #9fbdb3; }
+/* くわしく入力の節：かんたんの答えで計算している（目安でも設定済みでもない。2026-12-22） */
+.badge.ans { background: #eef1f2; color: var(--ink); border: 1px solid var(--line); }
 details.fold > summary .badge { margin-left: 6px; }
 
 /* シート */

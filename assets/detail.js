@@ -416,7 +416,11 @@
     // mount していない使い方（チャットは欄を1つずつ取り出して自分で並べる）もあるので、
     // 貼り付け先が無いときは描き直さない。描き直しは呼び出し側（onChange）に任せる
     if (rerender || answersChanged) { if (mounted) renderSections(mounted); }
-    else document.querySelectorAll(`[data-status="${section}"]`).forEach((b) => { const v = badgeOf(section); b.textContent = v.text; b.className = v.cls; });
+    else {
+      // ほかの節の印も変わりうる（例：年収を直すと仮の値の一覧が変わる）ので、全部の節を描き直す
+      const prov = provisionalSections();
+      document.querySelectorAll("[data-status]").forEach((b) => { const v = badgeOf(b.dataset.status, prov); b.textContent = v.text; b.className = v.cls; });
+    }
   }
 
   let mounted = null;
@@ -959,9 +963,31 @@
   // 以前は「目安で計算中」と出て、答えないと結果が出ない節なのに、目安で計算できているように見えた（2026-10-31 検証 B5-6）
   // かんたんの質問の欄を隠す使い方（hideAnswers：直前の画面で聞いている）では、ここで答えられないので出さない
   const sectionHasUnanswered = (key) => !hideAnswers && Object.keys(ASK).some((qid) => ASK[qid].section === key && needsAnswer(qid));
-  function badgeOf(key) {
+  // まだ設定していない節のうち、結果画面の「仮の値」の一覧（KSP.provisional）にその節の項目が無いものは
+  // 「かんたんの答えで計算中」。以前はかんたんで答えた節（生活費など）まで「目安で計算中」と出て、
+  // 仮の値の一覧と食い違って見えた（2026-12-22 ペルソナの通し操作・利用者の承認）。
+  // かんたんで聞かない節（旅行・大きな出費、計算の前提）は答えが無いので、いつも「目安で計算中」
+  const PROV_SECTION = Object.freeze({
+    income: "work", leave: "work", work: "work", pension: "work",
+    spouseIncome: "spouseWork", spouseLeave: "spouseWork", spouseRetire: "spouseWork",
+    living: "living", retireRatio: "living", savings: "assets", eduPlan: "edu", insurance: "insurance",
+    otherLoan: "loans", car: "car", homeLoan: "home", rent: "home", house: "home", mansion: "home", loanMismatch: "home",
+  });
+  const NOT_ASKED_SIMPLE = Object.freeze(["spend", "assumptions"]);
+  function provisionalSections() {
+    let keys;
+    // 公的データが欠けて計算できないときも、画面は描く（計算できないことは見通しの欄が知らせる）。印は目安に倒す
+    try { keys = KSP.provisional(KSP.resolve(Object.assign({}, d, { detail: D }))).map((v) => v.key); } catch (e) { return null; }
+    // 対応の無い仮の値が増えたら、どの節も「かんたんの答え」と言わない（言い過ぎより目安に倒す）
+    if (keys.some((k) => !PROV_SECTION[k])) return null;
+    return new Set(keys.map((k) => PROV_SECTION[k]));
+  }
+  function badgeOf(key, prov) {
     if (sectionHasUnanswered(key)) return { cls: "badge warn", text: "未回答あり" };
-    return D.set[key] ? { cls: "badge set", text: "設定済み" } : { cls: "badge warn", text: "目安で計算中" };
+    if (D.set[key]) return { cls: "badge set", text: "設定済み" };
+    const ps = prov === undefined ? provisionalSections() : prov;
+    if (ps && !ps.has(key) && !NOT_ASKED_SIMPLE.includes(key)) return { cls: "badge ans", text: "かんたんの答えで計算中" };
+    return { cls: "badge warn", text: "目安で計算中" };
   }
 
   // いま出すべき節（回答によって出ない節がある）
