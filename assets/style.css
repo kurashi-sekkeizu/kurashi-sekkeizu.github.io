@@ -83,7 +83,7 @@ main.wrap { padding-block: 20px 40px; }
 .app-header .title { font-weight: 700; font-size: .95rem; }
 .linkbtn {
   background: none; border: none; color: var(--accent); font: inherit; font-size: .95rem;
-  padding: 10px 4px; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+  padding: 10px 4px; min-height: 44px; min-width: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
 }
 .linkbtn.danger { color: var(--danger); }
 .progress { height: 6px; background: var(--line); }
@@ -271,7 +271,8 @@ legend { font-size: 1.25rem; font-weight: 700; line-height: 1.5; padding: 0; mar
 .field-row { display: grid; gap: 6px; margin-top: 10px; }
 .field-row label { font-weight: 700; font-size: .95rem; }
 details.help { margin: 6px 0; font-size: .92rem; }
-details.help summary { cursor: pointer; color: var(--accent); min-height: 32px; }
+/* 押せる範囲は縦横 40px 以上（スマホで指が隣に当たらないように。ペルソナの通し操作で 32px だった。2026-12-22 PW1） */
+details.help summary { cursor: pointer; color: var(--accent); min-height: 40px; padding-block: 8px; }
 details.help div { background: #eef1f2; border-radius: 2px; padding: 10px 12px; margin-top: 4px; }
 .error { color: var(--danger); font-weight: 700; margin-top: 8px; }
 textarea.select { min-height: 110px; resize: vertical; line-height: 1.7; }
@@ -344,7 +345,9 @@ textarea.select { min-height: 110px; resize: vertical; line-height: 1.7; }
 .summary { width: 100%; border-collapse: collapse; }
 .summary th, .summary td { text-align: left; vertical-align: top; padding: 10px 6px; border-bottom: 1px solid var(--line); }
 .summary th { width: 30%; font-size: .9rem; color: var(--muted); font-weight: 700; }
-.summary td .linkbtn { padding: 0 0 0 8px; min-height: 0; }
+/* 確認画面の「修正」は行の高さを変えずに、押せる範囲だけ上下に広げる（27px だった。2026-12-22 PW1） */
+.summary td .linkbtn { padding: 0 0 0 8px; min-height: 0; position: relative; }
+.summary td .linkbtn::after { content: ""; position: absolute; inset: -8px -4px -8px 0; }
 
 /* 結果 */
 details.fold { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -538,7 +541,7 @@ table.data.wide { min-width: 560px; }
 /* 家計調査の平均と見比べる */
 .compare-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: .95rem; }
 .compare-pick select { flex: 1 1 auto; min-width: 0; }
-.compare-pick select { padding: 6px 8px; font: inherit; border: 1px solid var(--line); border-radius: 2px; background: var(--card); color: inherit; }
+.compare-pick select { min-height: 40px; padding: 6px 8px; font: inherit; border: 1px solid var(--line); border-radius: 2px; background: var(--card); color: inherit; }
 .compare-legend { display: flex; align-items: center; gap: 4px; font-size: .85rem; color: var(--muted); margin: 4px 0 8px; }
 .compare-legend .lg-you { color: #2a78d6; }
 .compare-legend .lg-avg { color: #8b949e; }
@@ -611,11 +614,13 @@ table.data.wide { min-width: 560px; }
 .option-row > .option:not(:last-child) { flex-basis: calc(100% - 36px); }
 .opt-help { flex: none; }
 .opt-help > summary {
-  list-style: none; cursor: pointer; width: 30px; height: 30px; margin-top: 8px;
+  list-style: none; cursor: pointer; width: 30px; height: 30px; margin-top: 8px; position: relative;
   display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%;
   background: var(--card); color: var(--muted); font-size: .9rem; font-weight: 700;
 }
 .opt-help > summary::-webkit-details-marker { display: none; }
+/* 丸は 30px のまま、押せる範囲だけ 42px に広げる（選択肢との間は 6px あくので重ならない。2026-12-22 PW1） */
+.opt-help > summary::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
 .opt-help > summary:hover, .opt-help > summary:focus-visible { border-color: var(--accent); color: var(--accent); }
 .opt-help > div {
   margin-top: 6px; padding: 8px 10px; background: var(--card);
