@@ -404,6 +404,44 @@
     return { q: x[0], who: x[1] };
   }
 
+  // ── 使えるかもしれない公的制度（2026-12-23。仕様 docs/spec/02_public_support_candidates.md） ──
+  // 名前・ひとこと・窓口・出典は data/support.json が正本。ここは並べる文と、所得の言い方だけを作る。
+  // 「対象です」「いくら出ます」とは書かない（CLAUDE.md §1-10）。計算には足していない
+  const SUPPORT_INCOME = {
+    no: "所得による制限はありません。",
+    yes: "所得によって、対象かどうかや額が変わります。",
+    part: "所得によって、対象かどうかや額が変わります。",
+  };
+  function supportData() {
+    const S = window.KSDATA && window.KSDATA.support;
+    if (!S || !S.programs) throw new Error("公的制度の一覧（data/support.json）が読み込めません");
+    return S;
+  }
+  function supportSource(src) {
+    const s = (window.KSDATA.sources || {})[src];
+    if (!s) throw new Error("公的制度の出典がありません: " + src);
+    // 行き先そのものは渡さない。画面は src から data.js の出典の url を読む（公開前の検査がリンクの行き先を data.js で見ているため）
+    return { src, publisher: s.publisher, sourceName: s.name, checked: s.checked };
+  }
+  function supportText(key) {
+    const p = supportData().programs.find((x) => x.key === key);
+    if (!p) throw new Error("公的制度の種類が不明です: " + key);
+    const slots = { medicalMin: man(dataVal("public", "medicalDeductionMin")), medicalLow: man(dataVal("public", "medicalDeductionLowIncome")) };
+    const text = Object.keys(slots).reduce((t, k) => t.split("{" + k + "}").join(slots[k]), p.text);
+    if (text.includes("{")) throw new Error("公的制度の文の差し込みが不明です: " + key);
+    return Object.assign({ key, name: p.name, text, income: p.incomeNote || SUPPORT_INCOME[p.income], window: p.window, link: p.learn || null }, supportSource(p.src));
+  }
+  /** 一覧の前置き・計算に入れている制度・相談窓口（どの人にも出す） */
+  function supportFrame() {
+    const S = supportData();
+    const c = S.consult;
+    return {
+      lead: "回答から、関係しそうな公的制度を並べました。対象になるかどうかや受け取れる額は、それぞれの窓口で確かめてください。どれも見通しの計算には入れていません。",
+      included: `この見通しには、${S.included.join("・")}を入れて計算しています。`,
+      consult: Object.assign({ key: c.key, name: c.name, text: c.text, window: c.window }, supportSource(c.src)),
+    };
+  }
+
   // ── 見通しの天気 ──
   // 死亡保障と、働けなくなったときの保障を分けて言う。以前は死亡保障の状態を、働けなくなったときの注記にも出していた（2026-10-31）
   function insuranceNote(kind, plan) {
@@ -1063,6 +1101,7 @@
       todos: m.todos.map(todoText),
       insurance: m.insurance.map(insuranceText),
       ask: m.ask.map(askText),
+      support: m.support.map(supportText),
       forecast: m.forecast.map((f) => forecastText(f, plan)),
       current: currentOf(plan, model, m.current),
       lanes: tl.lanes, events: tl.events, timeline: tl.timeline,
@@ -1070,7 +1109,7 @@
   }
 
   window.KSX = {
-    describe, conclusionText, provisionalHead, provisionalText, loanMismatchText, paidOffText, homeSummaryNote, deathBreakdownRows, costShown, COST_KEYS, manRange, pctRange, eventText, timelineOf, todoText, insuranceText, askText, forecastText, insuranceNote,
+    describe, conclusionText, provisionalHead, provisionalText, loanMismatchText, paidOffText, homeSummaryNote, deathBreakdownRows, costShown, COST_KEYS, manRange, pctRange, eventText, timelineOf, todoText, insuranceText, askText, supportText, supportFrame, forecastText, insuranceNote,
     spanText, periodText, man1, approx, sickGapText, balanceText, pensionChoiceNote, balanceCell, adviceFixes, adviceLead, INFLATION_CHOICES, deathRange, retireGapText, retireBasisText, minusText, spendScope, NO_SHORT, incomeSteps, curveNoteText, inflationScopeNote, disabilityRowText, LIVING_LABELS, INF_LABELS, UNIV_NAMES, dataVal, rule, BIRTH_AGE, MONTHS, PCT,
     assumptionTables, notIncluded, NOT_INCLUDED_MARKS, NOT_INCLUDED_LEGEND, inflationTargetsText, incomeAssumptionText, disabilityBasisText, sickPeriodText, endAge, pensionAge,
   };

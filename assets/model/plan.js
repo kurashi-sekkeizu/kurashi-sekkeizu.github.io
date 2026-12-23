@@ -109,7 +109,8 @@
     "survivorKidUntil", "survivorKidAddMax", "survivorMinYears",
     "mansionRaiseEvery", "rentRenewalEvery", "carLastBuyGap", "sickMonths", "workingCushionMonths", "retireCushionYears", "deathCloudMax",
     "emergencyMonths", "emergencyMonthsVary", "emergencyCapMonths", "soonYears", "soonMinAmount", "medicalSavingsEnough",
-    "loanMismatchHigh", "loanMismatchLow", "retireGapRound", "deathRound"];
+    "loanMismatchHigh", "loanMismatchLow", "retireGapRound", "deathRound",
+    "supportChildUntil", "supportInfantUntil", "supportMenjoIncome", "supportKokunenUntil"];
   const RULES = dataReady() ? Object.freeze(Object.fromEntries(RULE_KEYS.map((k) => [k, need("rules", k)]))) : null;
 
   // 生活費（住居費・教育費・車を除く）の内訳の費目。割合は家計調査から出す（build_data.py が計算して data.js に書き出す）。

@@ -469,6 +469,50 @@
     return lanes;
   }
 
+  /** 使えるかもしれない公的制度（キーの並び。2026-12-23 利用者の承認。仕様 docs/spec/02_public_support_candidates.md）
+   * 回答から「関係しそうか」だけを見る。対象かどうか・額は判定しない（CLAUDE.md §1-10）。並びは data/support.json の順。
+   * 計算には足さない（受け取れるか分からない額で見通しを良く見せない） */
+  const HIRED = ["employee", "part", "short", "leave"];          // 雇用保険に入っている見込みの働き方（公務員は共済で別）
+  const EMPLOYEE_POOL = ["employee", "civil"];                   // 厚生年金に入る働き方（配偶者がこれなら、働いていない人は第3号）
+  // 国民年金の第1号被保険者の見込み：60歳未満で、自営業、または働いていなくて配偶者が会社員・公務員でない
+  const firstCategory = (w, other, age) => age < R.supportKokunenUntil && (w === "self" || (w === "none" && !EMPLOYEE_POOL.includes(other)));
+  function supportOf(plan, model) {
+    const D = plan.detail, a = plan.answers, sched = model.sched;
+    const sw = plan.spouse ? plan.spouseWork : null;
+    const planned = plan.planned.length > 0;
+    const hired = HIRED.includes(plan.work) || (plan.spouse && HIRED.includes(sw));
+    const first = firstCategory(plan.work, sw, plan.age) || (plan.spouse && firstCategory(sw, plan.work, plan.spouseAge));
+    const kidIdx = plan.kids.map((_, i) => i);
+    const univFrom = R.schoolUnivFrom;
+    const show = {
+      shussan: planned,
+      ninpu: planned,
+      shusshogo: planned && hired,
+      sanzen: planned && first,
+      ikujiMenjo: first && (planned || plan.kidsNow.some((k) => k < R.supportInfantUntil)),
+      // 大学・専門学校へ進む予定の子が、まだ進学前か在学中
+      shugaku: kidIdx.some((i) => model.eduPlanOf(i).univ !== "none" && plan.kids[i] < model.independAge(i) && model.independAge(i) > univFrom),
+      koukou: plan.kids.some((k) => k <= R.supportChildUntil),
+      fuyou: !plan.spouse && plan.kids.some((k) => k <= R.supportChildUntil),
+      kougaku: true,
+      kaigoService: Boolean(sched.care),
+      kaigoKyugyo: Boolean(sched.care) && (HIRED.includes(plan.work) || plan.work === "civil"),
+      kokunenMenjo: firstCategory(plan.work, sw, plan.age) && (a.selfVary === "vary" || plan.income < R.supportMenjoIncome),
+      // 返済中・購入の借入れを計算に入れた人と、かんたんで「購入を考えている」と答えた人
+      jutakuKojo: loanNowOf(plan, sched).consult || (sched.purchaseOff !== null && sched.purchaseLoan > 0) || a.home === "plan",
+      // 医療費控除：くわしく入力で毎月の支出を自分で設定し、「医療・健康」の年額が目安を超えるときだけ（目安の平均では出さない）
+      iryouhiKojo: Boolean(D.set.living) && Number(D.living.medical || 0) * MONTHS >= P_.need("public", "medicalDeductionMin"),
+    };
+    // NISA・iDeCo：投資を0円と設定した人と、「投資を始めるべきか迷う」を選んだ人。勧めない（制度の説明まで。§1-2）
+    const noInvest = (Boolean(D.set.assets) && D.assets.invest !== null && Number(D.assets.invest) === 0) || (a.worries || []).includes("invest");
+    show.nisa = noInvest;
+    show.ideco = noInvest && plan.work !== "none";   // 掛金が所得から引かれる仕組みのため、仕事の収入がある人だけ
+    const order = ((window.KSDATA && window.KSDATA.support && window.KSDATA.support.programs) || []).map((p) => p.key);
+    if (!order.length) throw new Error("公的制度の一覧（data/support.json）が読み込めません");
+    Object.keys(show).forEach((k) => { if (!order.includes(k)) throw new Error("公的制度の一覧に無い制度です: " + k); });
+    return order.filter((k) => show[k]);
+  }
+
   /** すべての要約をまとめて出す */
   function summarize(plan, model, sim0, simR) {
     const D = plan.detail, age = plan.age;
@@ -485,6 +529,7 @@
       todos: todosOf(plan, model, sim0, death, retire, disability),
       insurance: insuranceOf(plan, death, disability, plan.kids.some((k, i) => k < model.independAge(i))),
       ask: askOf(plan, retire, disability, model.sched),
+      support: supportOf(plan, model),
       forecast: forecastOf(plan, sim0, death, disability, hc0),
       lanes: lanesOf(plan, model),
       kidInfo,
@@ -506,5 +551,5 @@
     };
   }
 
-  window.KSN = { SURVIVOR_ITEMS, summarize, loanNowOf, deathOf, disabilityOf, retireOf, currentOf, todosOf, insuranceOf, askOf, forecastOf, lanesOf, incomeVsAverage, WORRY_KEYS };
+  window.KSN = { SURVIVOR_ITEMS, summarize, loanNowOf, deathOf, disabilityOf, retireOf, currentOf, todosOf, insuranceOf, askOf, supportOf, forecastOf, lanesOf, incomeVsAverage, WORRY_KEYS };
 })();

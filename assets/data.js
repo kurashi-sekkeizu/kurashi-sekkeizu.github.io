@@ -2,7 +2,7 @@
  * 正本は data/*.json です。`python3 scripts/build_data.py` で作り直します。
  */
 window.KSDATA = {
-  "generated": "2026-10-31",
+  "generated": "2026-12-23",
   "sources": {
     "nenkin_izoku_kiso": {
       "name": "遺族基礎年金（受給要件・対象者・年金額）",
@@ -325,6 +325,104 @@ window.KSDATA = {
       "url": "https://www.stat.go.jp/data/kouri/kouzou/pdf/g_2024.pdf",
       "year": "2024年（令和6年）",
       "checked": "2026-09-17"
+    },
+    "mhlw_shussan_ichiji": {
+      "name": "出産育児一時金の支給額・支払方法について",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/shussan/index.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "cfa_ninpu_shien": {
+      "name": "妊婦等包括相談支援事業・妊婦のための支援給付",
+      "publisher": "こども家庭庁",
+      "url": "https://www.cfa.go.jp/policies/shussan-kosodate",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "mhlw_ikukyu_qa": {
+      "name": "育児休業等給付について（出生後休業支援給付金を含む）",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000158500.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "nenkin_sanzen_menjo": {
+      "name": "国民年金保険料の産前産後期間の免除制度",
+      "publisher": "日本年金機構",
+      "url": "https://www.nenkin.go.jp/service/kokunen/menjo/20180810.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "nenkin_ikuji_menjo": {
+      "name": "国民年金保険料の育児免除制度",
+      "publisher": "日本年金機構",
+      "url": "https://www.nenkin.go.jp/service/kokunen/menjo/ikujimenjo.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "mext_kyufu": {
+      "name": "高等教育の修学支援新制度",
+      "publisher": "文部科学省",
+      "url": "https://www.mext.go.jp/kyufu/outline/index.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "mext_shuugaku_qa": {
+      "name": "高等学校等就学支援金制度に関するQ&A",
+      "publisher": "文部科学省",
+      "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/1342600.htm",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "cfa_fuyou_teate": {
+      "name": "児童扶養手当について",
+      "publisher": "こども家庭庁",
+      "url": "https://www.cfa.go.jp/policies/hitori-oya/fuyou-teate",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "mhlw_kougaku": {
+      "name": "高額療養費制度を利用される皆さまへ",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "hellowork_keizoku": {
+      "name": "雇用継続給付（介護休業給付）",
+      "publisher": "ハローワーク（厚生労働省）",
+      "url": "https://www.hellowork.mhlw.go.jp/insurance/insurance_continue.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "nenkin_menjo": {
+      "name": "国民年金保険料の免除制度・納付猶予制度",
+      "publisher": "日本年金機構",
+      "url": "https://www.nenkin.go.jp/service/kokunen/menjo/20150428.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
+    },
+    "nta_jutaku_kojo": {
+      "name": "住宅借入金等特別控除（No.1211-1）",
+      "publisher": "国税庁",
+      "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm",
+      "year": "令和8年分",
+      "checked": "2026-12-23"
+    },
+    "nta_iryouhi_kojo": {
+      "name": "医療費を支払ったとき（医療費控除）（No.1120）",
+      "publisher": "国税庁",
+      "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm",
+      "year": "令和8年分",
+      "checked": "2026-12-23"
+    },
+    "mhlw_konkyuu": {
+      "name": "生活困窮者自立支援制度",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html",
+      "year": "令和8年度",
+      "checked": "2026-12-23"
     }
   },
   "figures": {
@@ -919,6 +1017,22 @@ window.KSDATA = {
       "value": "一定期間、家屋の固定資産税が2分の1に（床面積の要件は令和8年4月1日から40〜240㎡）",
       "note": "期間が終わると税額が上がります。「急に高くなった」と感じる原因の多くがこれです。",
       "src": "mlit_shinchiku_gengaku"
+    },
+    "iryouhi.kojo.min": {
+      "label": "医療費控除の対象になる医療費の目安（1年）",
+      "value": "10万円",
+      "note": "1年に支払った医療費から保険などで受け取った額を引き、この額を超えた分が控除の対象です。総所得金額等が200万円未満の人は、その5%を超えた分です。",
+      "src": "nta_iryouhi_kojo",
+      "num": 10,
+      "unit": "万円"
+    },
+    "iryouhi.kojo.low": {
+      "label": "医療費控除で、所得の5%を使う所得の境目",
+      "value": "200万円",
+      "note": "総所得金額等がこの額未満の人は、10万円の代わりに所得の5%を超えた分が控除の対象です。",
+      "src": "nta_iryouhi_kojo",
+      "num": 200,
+      "unit": "万円"
     }
   },
   "kakei": {
@@ -1878,6 +1992,20 @@ window.KSDATA = {
   },
   "assumptions": {
     "public": {
+      "medicalDeductionMin": {
+        "value": 10,
+        "unit": "万円",
+        "label": "医療費控除の対象になる、1年の医療費の目安",
+        "from": "iryouhi.kojo.min",
+        "src": "nta_iryouhi_kojo"
+      },
+      "medicalDeductionLowIncome": {
+        "value": 200,
+        "unit": "万円",
+        "label": "医療費控除で、所得の5%を使う所得の境目（この額未満）",
+        "from": "iryouhi.kojo.low",
+        "src": "nta_iryouhi_kojo"
+      },
       "pensionBase": {
         "value": 84.73,
         "unit": "万円/年",
@@ -2814,7 +2942,186 @@ window.KSDATA = {
         "unit": "万円",
         "label": "万一のときの保障額を丸める単位",
         "basis": "目安の幅として示すため、細かい桁は出さない。"
+      },
+      "supportChildUntil": {
+        "value": 18,
+        "unit": "歳",
+        "label": "公的制度の一覧で、児童扶養手当・高校の就学支援金を出す子の年齢の上限",
+        "basis": "児童扶養手当は18歳になった年度の3月31日までの子を育てる家庭が対象（こども家庭庁「児童扶養手当について」）。高校の就学支援金も、高校を出る年齢までの子がいる間に出す。年度の区切りは年齢で近似している。"
+      },
+      "supportInfantUntil": {
+        "value": 1,
+        "unit": "歳",
+        "label": "公的制度の一覧で、国民年金の育児期間の免除を出す子の年齢（この年齢未満）",
+        "basis": "子が1歳になるまでの期間の保険料が免除される（日本年金機構「国民年金保険料の育児免除制度」）。"
+      },
+      "supportKokunenUntil": {
+        "value": 60,
+        "unit": "歳",
+        "label": "公的制度の一覧で、国民年金の保険料の免除を出す年齢（この年齢未満）",
+        "basis": "国民年金の第1号被保険者は20歳以上60歳未満の人（日本年金機構「国民年金保険料の免除制度・納付猶予制度」）。"
+      },
+      "supportMenjoIncome": {
+        "value": 200,
+        "unit": "万円",
+        "label": "公的制度の一覧で、国民年金保険料の免除・納付猶予を出す年収の目安（この額未満）",
+        "basis": "制度の基準は前年の所得と扶養する人数で決まり、年収では決まらない（日本年金機構「国民年金保険料の免除制度・納付猶予制度」）。案内を出すかどうかの目安としてだけ使い、画面にはこの額を書かない。"
       }
     }
+  },
+  "support": {
+    "_readme": "結果画面とPDFの「使えるかもしれない公的制度」。どの回答のときに出すかは model/metrics.js の supportOf が決め、ここは名前・ひとこと・窓口・出典だけを持つ。対象かどうか・受け取れる額は書かない（CLAUDE.md §1-10）。income は所得で対象・額が変わるか（no／yes／part）。text の {medicalMin}・{medicalLow} は figures.json の医療費控除の額を差し込む。年1回、出典を開いて中身と sources.json の checked を直す。仕様は docs/spec/02_public_support_candidates.md。",
+    "programs": [
+      {
+        "key": "shussan",
+        "name": "出産育児一時金",
+        "text": "出産したとき、加入している健康保険から一時金が出ます。",
+        "income": "no",
+        "window": "加入している健康保険（国民健康保険は市区町村）",
+        "src": "mhlw_shussan_ichiji"
+      },
+      {
+        "key": "ninpu",
+        "name": "妊婦のための支援給付",
+        "text": "妊娠・出産のとき、市区町村から給付金が出ます。妊娠の届出のあとに申請します。",
+        "income": "no",
+        "window": "市区町村",
+        "src": "cfa_ninpu_shien"
+      },
+      {
+        "key": "shusshogo",
+        "name": "出生後休業支援給付金",
+        "text": "子が生まれた直後に、雇用保険に入っている人が14日以上の育児休業を取ると、育児休業給付に上乗せがあります。配偶者も14日以上の育児休業を取ることが条件ですが、配偶者が働いていない・自営業などのときは要りません。",
+        "income": "no",
+        "window": "勤務先・ハローワーク",
+        "src": "mhlw_ikukyu_qa"
+      },
+      {
+        "key": "sanzen",
+        "name": "国民年金の産前産後期間の保険料免除",
+        "text": "国民年金の第1号被保険者（自営業・働いていない人など）は、出産の前後4か月の保険料が免除されます。免除の期間も、納めたものとして年金額に入ります。",
+        "income": "no",
+        "window": "市区町村の国民年金の窓口",
+        "src": "nenkin_sanzen_menjo"
+      },
+      {
+        "key": "ikujiMenjo",
+        "name": "国民年金の育児期間の保険料免除",
+        "text": "国民年金の第1号被保険者（自営業・働いていない人など）は、子が1歳になるまでの保険料が免除されます（令和8年10月から）。免除の期間も、納めたものとして年金額に入ります。",
+        "income": "no",
+        "window": "市区町村の国民年金の窓口",
+        "src": "nenkin_ikuji_menjo"
+      },
+      {
+        "key": "shugaku",
+        "name": "高等教育の修学支援新制度",
+        "text": "大学・短大・専門学校などの授業料・入学金の減免と、返さなくてよい奨学金です。対象は国が確認した学校です。扶養する子が3人以上の世帯は、授業料・入学金の減免に所得の制限がありません。",
+        "income": "part",
+        "incomeNote": "所得によって対象かどうか・額が変わります（扶養する子が3人以上の世帯の授業料・入学金の減免は除く）。",
+        "window": "進学先の学校・日本学生支援機構",
+        "src": "mext_kyufu"
+      },
+      {
+        "key": "koukou",
+        "name": "高等学校等就学支援金",
+        "text": "高校の授業料にあてる国の支援です。令和8年度から、公立・私立とも所得の制限がなくなりました。それより前から在学している人は、所得に応じて前の制度と同じ水準の支援が続きます。",
+        "income": "part",
+        "incomeNote": "令和8年度より前から在学している人は、所得によって額が変わります。",
+        "window": "在学する高校（支給は都道府県）",
+        "src": "mext_shuugaku_qa"
+      },
+      {
+        "key": "fuyou",
+        "name": "児童扶養手当",
+        "text": "ひとり親の家庭などで、18歳になった年度の末までの子を育てている人に出る手当です。",
+        "income": "yes",
+        "window": "市区町村",
+        "src": "cfa_fuyou_teate"
+      },
+      {
+        "key": "kougaku",
+        "name": "高額療養費制度",
+        "text": "1か月の医療費の自己負担に上限があり、超えた分は加入している健康保険から戻ります。差額ベッド代や入院中の食事代などは対象外です。",
+        "income": "yes",
+        "incomeNote": "所得によって上限の額が変わります。",
+        "window": "加入している健康保険",
+        "src": "mhlw_kougaku"
+      },
+      {
+        "key": "kaigoService",
+        "name": "高額介護サービス費",
+        "text": "1か月の介護サービスの自己負担に上限があり、超えた分は申請すると戻ります。",
+        "income": "yes",
+        "incomeNote": "所得によって上限の額が変わります。",
+        "window": "介護を受ける人が住む市区町村",
+        "src": "mhlw_kaigo_riyouryou"
+      },
+      {
+        "key": "kaigoKyugyo",
+        "name": "介護休業給付金",
+        "text": "雇用保険に入っている人が家族の介護で休業すると、給付が出ます（同じ家族につき通算93日まで）。公務員は、共済組合の介護休業手当金です。",
+        "income": "no",
+        "window": "勤務先・ハローワーク（公務員は共済組合）",
+        "src": "hellowork_keizoku"
+      },
+      {
+        "key": "kokunenMenjo",
+        "name": "国民年金保険料の免除・納付猶予",
+        "text": "所得が一定より少ないとき、国民年金の保険料の免除や猶予を申請できます（猶予は50歳未満）。基準は扶養する人数で変わります。免除の期間は、年金額に一部が入ります。",
+        "income": "yes",
+        "window": "市区町村の国民年金の窓口・年金事務所",
+        "src": "nenkin_menjo"
+      },
+      {
+        "key": "jutakuKojo",
+        "name": "住宅ローン控除",
+        "text": "住宅ローンで家を買うと、所得税・住民税が軽くなる制度です。最初の年は確定申告をし、会社員は2年目から年末調整で受けます。家の条件や入居した年で中身が変わります。",
+        "income": "yes",
+        "incomeNote": "所得と借入れの残高によって、軽くなる額が変わります。",
+        "window": "税務署（2年目からの会社員は勤務先）",
+        "src": "nta_jutaku_kojo"
+      },
+      {
+        "key": "iryouhiKojo",
+        "name": "医療費控除",
+        "text": "1年に支払った医療費が{medicalMin}を超えると、超えた分を所得から差し引ける制度です（所得が{medicalLow}未満の人は、所得の5%を超えた分）。保険などで受け取った分は医療費から引きます。くわしく入力の「医療・健康」には、サプリなど対象にならない支出も入ります。",
+        "income": "yes",
+        "incomeNote": "対象になるか・申告するかは、税務署で確かめてください。",
+        "window": "税務署",
+        "src": "nta_iryouhi_kojo"
+      },
+      {
+        "key": "nisa",
+        "name": "NISA（少額投資非課税制度）",
+        "text": "投資で増えた分や受け取った配当に、税金がかからない国の制度です。いつでも引き出せます。元本は保証されず、減ることもあります。",
+        "income": "no",
+        "window": "金融庁の案内",
+        "src": "fsa_nisa",
+        "learn": "/learn/nisa/"
+      },
+      {
+        "key": "ideco",
+        "name": "iDeCo（個人型確定拠出年金）",
+        "text": "自分で掛金を出して老後に備える年金で、掛金が所得から差し引かれて税金が軽くなり、増えた分にも税金がかかりません。原則60歳まで引き出せません。入れるか・掛金の上限は、年齢・働き方・勤務先の制度で変わります。元本は保証されない商品もあります。",
+        "income": "no",
+        "window": "厚生労働省の案内",
+        "src": "mhlw_ideco",
+        "learn": "/learn/ideco/"
+      }
+    ],
+    "consult": {
+      "key": "konkyuu",
+      "name": "生活に困ったときの相談窓口（生活困窮者自立支援制度）",
+      "text": "仕事・住まい・家計のことで生活に困ったときは、お住まいの地域の自立相談支援機関に相談できます。",
+      "window": "市区町村の自立相談支援機関",
+      "src": "mhlw_konkyuu"
+    },
+    "included": [
+      "遺族年金",
+      "障害年金",
+      "休業中の手当（傷病手当金）",
+      "児童手当",
+      "育児休業給付"
+    ]
   }
 };

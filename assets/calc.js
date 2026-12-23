@@ -26,7 +26,7 @@
     const x = X.describe(plan, model, m, sim0);      // ④
     return {
       provisional: x.provisional, death: m.death, disability: m.disability, retire: m.retire, sim0, simR,
-      todos: x.todos, insurance: x.insurance, ask: x.ask, events: x.events, lanes: x.lanes, timeline: x.timeline,
+      todos: x.todos, insurance: x.insurance, ask: x.ask, support: x.support, events: x.events, lanes: x.lanes, timeline: x.timeline,
       forecast: x.forecast, current: x.current, loanMismatch: x.loanMismatch, loanView: plan.loanView, region: plan.region,
       incomeCheck: m.incomeCheck, wageApplied: m.wageApplied, wageCapped: m.wageCapped, householdNow: m.householdNow,
       kidInfo: m.kidInfo, moveDropped: m.moveDropped, homePlan: m.homePlan, loanNow: m.loanNow, spouse: plan.spouse, spouseAge: plan.spouseAge, living: plan.living, savings: plan.savings,

@@ -104,6 +104,15 @@
         `<h2>相談メモ</h2><p>相談日 ＿＿＿＿＿＿　相談先 ＿＿＿＿＿＿＿＿＿＿</p>` +
         `<div class="write-line"></div><div class="write-line"></div><div class="write-line"></div><div class="write-line"></div>`;
     }
+    // 使えるかもしれない公的制度（いつも入れる。2026-12-23）。対象かどうか・額は書かず、窓口で確かめるものとして並べる
+    {
+      const F = KSX.supportFrame();
+      const rows = r.support.concat([F.consult]);
+      html += `<h2 class="page-break">使えるかもしれない公的制度</h2><p>${esc(F.lead)}</p>` +
+        `<table><thead><tr><th style="width:24%">制度</th><th>ひとこと</th><th style="width:22%">確かめる窓口</th></tr></thead><tbody>` +
+        rows.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.text)}${x.income ? `<br>${esc(x.income)}` : ""}</td><td>${esc(x.window)}</td></tr>`).join("") +
+        `</tbody></table><p>${esc(F.included)}</p>`;
+    }
     html += `<h2 class="page-break">この計算に入れていないこと</h2>` +
       `<p>この計算は、次のものを含んでいません。相談のときに確認してください。</p>` +
       `<table><tbody>${KSR.notIncludedItems(r, A).map((it) => `<tr><th style="width:8%;text-align:center">${KSX.NOT_INCLUDED_MARKS[it.dir][0]}</th><td>${esc(it.text)}</td></tr>`).join("")}</tbody></table>` +

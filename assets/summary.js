@@ -92,6 +92,60 @@
     return det;
   }
 
+  // ── 使えるかもしれない公的制度（2026-12-23。仕様 docs/spec/02_public_support_candidates.md） ──
+  // 文はすべて KSX（explain.js・data/support.json）から。ここは並べるだけ。対象かどうか・額は出さない
+  // 出典の行き先は data.js の出典の url（公開前の検査がそこを見ている）。やさしく学ぶは support.json の learn（同じサイトの中）
+  function sourceLink(x) {
+    const s = (window.KSDATA.sources || {})[x.src];
+    if (!s) throw new Error("公的制度の出典がありません: " + x.src);
+    const a = h("a", null, `${x.publisher}「${x.sourceName}」`);
+    a.href = s.url;
+    a.rel = "noopener";
+    return a;
+  }
+  function learnLink(x) {
+    const a = h("a", null, "やさしく学ぶ");
+    a.href = x.link;
+    return a;
+  }
+  function supportBody(x) {
+    const body = h("div", "body");
+    body.appendChild(h("p", null, x.text));
+    if (x.income) body.appendChild(h("p", "small", x.income));
+    const w = h("p", "small");
+    w.appendChild(h("b", null, "確かめる窓口："));
+    w.appendChild(document.createTextNode(x.window));
+    body.appendChild(w);
+    const src = h("p", "small muted support-src");
+    src.appendChild(document.createTextNode("くわしく："));
+    src.appendChild(sourceLink(x));
+    if (x.link) {
+      src.appendChild(document.createTextNode("　"));
+      src.appendChild(learnLink(x));
+    }
+    body.appendChild(src);
+    return body;
+  }
+  function support(r) {
+    const F = KSX.supportFrame();
+    const box = h("div", "support");
+    box.appendChild(h("p", "small", F.lead));
+    r.support.forEach((x) => {
+      const det = h("details", "fold support-item");
+      det.dataset.support = x.key;
+      det.appendChild(h("summary", null, x.name));
+      det.appendChild(supportBody(x));
+      box.appendChild(det);
+    });
+    const c = h("details", "fold support-item support-consult");
+    c.dataset.support = F.consult.key;
+    c.appendChild(h("summary", null, F.consult.name));
+    c.appendChild(supportBody(F.consult));
+    box.appendChild(c);
+    box.appendChild(h("p", "small muted support-included", F.included));
+    return box;
+  }
+
   // ── 見通しの天気（一覧は短く、押すと説明） ──
   function forecast(r, onJump) {
     const box = h("div", "forecast");
@@ -809,5 +863,5 @@
     return box;
   }
 
-  window.KSR = { conclusion, provisional, forecast, costs, costTable, lifeTable, advice, compare, review, reviewItems, notIncluded, notIncludedItems, notIncludedList, WEATHER };
+  window.KSR = { conclusion, provisional, forecast, support, costs, costTable, lifeTable, advice, compare, review, reviewItems, notIncluded, notIncludedItems, notIncludedList, WEATHER };
 })();
