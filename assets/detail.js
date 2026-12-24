@@ -415,7 +415,30 @@
     }
     // mount していない使い方（チャットは欄を1つずつ取り出して自分で並べる）もあるので、
     // 貼り付け先が無いときは描き直さない。描き直しは呼び出し側（onChange）に任せる
-    if (rerender || answersChanged) { if (mounted) renderSections(mounted); }
+    // くわしく入力の額で計算する項目は、かんたんの答えの帯もその額に合わせる（生活費と同じ扱い）。
+    // 以前は確認画面と PDF の要約に、計算に使っていない帯（貯蓄 100万円未満 など）が出ていた（2026-12-24 G3）
+    let bandMoved = false;
+    if (!answersChanged) {
+      // まだ答えていない質問は、ここで勝手に答えにしない（「未回答あり」のまま残す）
+      const band = (qid, value) => {
+        const q = KSQ.visible(A).find((x) => x.id === qid);
+        return q && KSQ.isAnswered(q, A) ? KSQ.bandOf(qid, value) : null;
+      };
+      if (section === "assets" && D.assets.cash !== null && D.assets.invest !== null) {
+        const b = band("savings", Number(D.assets.cash) + Number(D.assets.invest));
+        if (b && A.savings !== b) { A.savings = b; bandMoved = true; }
+      }
+      if (section === "home" && (A.home === "rent" || A.home === "plan")) {
+        const b = band("rent", Number(D.rent.monthly));
+        if (b && A.rent !== b) { A.rent = b; bandMoved = true; }
+      }
+      if (section === "insurance" && Number(D.insurance.death) > 0) {
+        const b = band("insuredDeathBand", Number(D.insurance.death));
+        if (b && A.insuredDeathBand !== b) { A.insuredDeathBand = b; bandMoved = true; }
+      }
+      if (bandMoved) KS.save(d);
+    }
+    if (rerender || answersChanged || bandMoved) { if (mounted) renderSections(mounted); }
     else {
       // ほかの節の印も変わりうる（例：年収を直すと仮の値の一覧が変わる）ので、全部の節を描き直す
       const prov = provisionalSections();
@@ -535,7 +558,8 @@
           // 保存値がそれ以後なら残して印で知らせる。以前は定年より後も選べ、年表は転職なのに計算は0か再雇用の割合だった（2026-10-31 第12巡 B12-中2）
           const stop = Number(D.work.retireAge);
           box.appendChild(select("時期（あなたの年齢）", D.work, "changeAge", range(age(), Math.min(ageTo(age(), 70), stop - 1), 1, (v) => `${v}歳`), "work", {
-            mark: (v) => (v >= stop ? { kind: "late", text: `仕事をやめる年齢（${stop}歳）以後のため、計算に入れていません。選び直してください` } : null) }));
+            mark: (v) => (v >= stop ? { kind: "late", text: `仕事をやめる年齢（${stop}歳）以後のため、計算に入れていません。選び直してください` }
+              : v < age() ? { kind: "past", text: "いまの年齢より前のため、計算に入れていません。選び直してください" } : null) }));
           box.appendChild(select("変わったあとの年収（額面）", D.work, "changeIncome", opts("income").filter((o) => o.v !== "unknown"), "work", { text: true }));
         }
         box.appendChild(sub("年金・その他の収入"));
@@ -824,7 +848,10 @@
           rerender: true,
           after: (v) => {
             const n = Number(v);
-            while (D.cars.length < n) D.cars.push({ nextIn: 5, budget: 250, interval: 10, upkeep: 35, until: 75 });
+            // はじめの値は、かんたんで台数を答えたときと同じもの（data/assumptions.json から作る KSC.detailDefaults）。
+            // 以前はここに直書きで、78歳で足すと「何歳まで」が75歳のまま費用0円になり、2台目の時期もかんたんと違っていた（2026-12-24 G5）
+            const first = KSC.detailDefaults(Object.assign({}, A, { cars: String(n) }), D.family.planned.length).cars;
+            while (D.cars.length < n) D.cars.push(first[D.cars.length]);
             D.cars.length = n;
             A.cars = String(n);
           },
@@ -1078,6 +1105,9 @@
     return {
       mount(root) { mounted = root; renderSections(root); return root; },
       refresh() { if (mounted) renderSections(mounted); },
+      // かんたんの答えが外から変わったあと、保存データから作り直す（開き具合は保つ）。
+      // 以前は作ったときの写しのままで、選び直す前の答えを書き戻していた（2026-12-24 G2）
+      reload() { D = KSC.detailOf(d); syncLiving(); if (mounted) renderSections(mounted); },
       data() { return d; },
       // 必須なのにまだ答えていない質問。section があるものは、この画面に答える欄がある（ask）
       unanswered() {

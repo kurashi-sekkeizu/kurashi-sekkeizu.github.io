@@ -48,15 +48,15 @@
 <div class="lock-bar">🔒 入力内容は送信されません</div>
 
 <script src="/assets/common.js?v=d5329c"></script>
-<script src="/assets/data.js?v=76977c"></script>
-<script src="/assets/questions.js?v=0e34ea"></script>
-<script src="/assets/model/plan.js?v=ec9dc5"></script>
-<script src="/assets/model/yearly.js?v=6019b7"></script>
-<script src="/assets/model/metrics.js?v=92d794"></script>
+<script src="/assets/data.js?v=f3e9c4"></script>
+<script src="/assets/questions.js?v=90473a"></script>
+<script src="/assets/model/plan.js?v=1b18da"></script>
+<script src="/assets/model/yearly.js?v=17ba7c"></script>
+<script src="/assets/model/metrics.js?v=484147"></script>
 <script src="/assets/view/marks.js?v=77fe38"></script>
-<script src="/assets/view/explain.js?v=ab5d34"></script>
+<script src="/assets/view/explain.js?v=2d3947"></script>
 <script src="/assets/calc.js?v=00af18"></script>
-<script src="/assets/detail.js?v=74f3b2"></script>
+<script src="/assets/detail.js?v=c31c89"></script>
 <script src="/assets/flow.js?v=ae5064"></script>
 <script>
 (function () {
@@ -156,9 +156,11 @@
 
   // かんたんのときに、質問の下へ出す「詳しい条件」の折りたたみ。
   // くわしくのときは独立した画面として出すので、ここは使わない
+  let foldApi = null;   // いま出している折りたたみ（答えを選び直したら中身を作り直す）
   function renderDetail(groupKey) {
     const slot = document.getElementById("more");
     slot.replaceChildren();
+    foldApi = null;
     const g = DETAIL_OF_GROUP[groupKey];
     if (!g) return;
     // 公的データや計算の部品が読めないときは、詳しい条件を組み立てられない。黙って消さずに理由を出す（D2）
@@ -190,7 +192,8 @@
     det.open = moreOpen.has(groupKey);
     slot.appendChild(det);
     try {
-      KSD.build(d, { only: g.keys, onChange: () => queueMicrotask(onFoldChange) }).mount(body);
+      foldApi = KSD.build(d, { only: g.keys, onChange: () => queueMicrotask(onFoldChange) });
+      foldApi.mount(body);
     } catch (err) {
       slot.replaceChildren();
       KS.showCalcFailure(slot, err);
@@ -390,6 +393,8 @@
       } else if (now) {
         idx = Math.max(0, flow.indexOf(now));
         questionsHTML = questionsOf(now);   // 描き直していなくても、いま画面に出ている答えに合わせておく（onFoldChange が見比べる）
+        // 下の「詳しい条件」は作ったときの答えの写しを持っている。選び直した答えで作り直す（2026-12-24 G2）
+        if (foldApi) { try { foldApi.reload(); } catch (err) { const slot = document.getElementById("more"); slot.replaceChildren(); foldApi = null; KS.showCalcFailure(slot, err); } }
       }
       showCount();
       noteFlowChange(prevIds);

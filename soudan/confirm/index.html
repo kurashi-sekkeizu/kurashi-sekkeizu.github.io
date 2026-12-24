@@ -44,10 +44,12 @@
 <div class="lock-bar">🔒 入力内容は送信されません</div>
 
 <script src="/assets/common.js?v=d5329c"></script>
-<script src="/assets/data.js?v=76977c"></script>
-<script src="/assets/questions.js?v=0e34ea"></script>
+<script src="/assets/data.js?v=f3e9c4"></script>
+<script src="/assets/questions.js?v=90473a"></script>
 <script>
 (function () {
+  // 戻る・進むで、止めていた画面がそのまま戻ったら読み直す（削除した内容や、別の画面で直す前の答えを出したままにしない。2026-12-24 G1）
+  window.addEventListener("pageshow", (ev) => { if (ev.persisted) location.reload(); });
   const loaded = KS.loadOrRestart();
   if (!loaded) return;   // 保存データが壊れていた。開始画面で理由を出す
   const d = loaded.data;

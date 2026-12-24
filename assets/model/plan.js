@@ -487,8 +487,12 @@
     // 定年を早めたあとの保存値などで残るもの）は入れず、年表にも出さず、外したことを「この計算に入れていないこと」に出す（changeLate）。
     // 以前は年表に「転職・独立（年収…）」と出ながら、計算は0か再雇用の割合（変わったあとの年収の）だった（2026-10-31 第12巡 B12-中2）
     const changeLate = W.change === "yes" && Number(W.changeAge) >= retireAge;
-    const changeOff = W.change === "yes" && !changeLate ? Number(W.changeAge) - age : null;
-    const changedIncome = W.change === "yes" ? (Q.option(Q.byId.income, W.changeIncome)?.mid ?? income) : income;
+    // いまの年齢より前の転職・独立も入れない（いまの年収の答えが、もう変わったあとの年収。購入・住み替えの past と同じ扱い）。
+    // 以前は0年目から「変わったあとの年収」で計算していた（設定のあとで年齢を直すと起きる。2026-12-24 K1）
+    const changePast = W.change === "yes" && !changeLate && Number(W.changeAge) < age;
+    const changeOn = W.change === "yes" && !changeLate && !changePast;
+    const changeOff = changeOn ? Number(W.changeAge) - age : null;
+    const changedIncome = changeOn ? (Q.option(Q.byId.income, W.changeIncome)?.mid ?? income) : income;
     const returnIncome = Q.option(Q.byId.spouseIncome, SW.returnIncome)?.mid ?? need("estimate", "spouseIncomeUnknown");
 
     // 物価の上昇をどの費目に掛けるか。利用者が費目ごとに外せる（CLAUDE.md §5：前提は利用者が選ぶ）。
@@ -605,7 +609,7 @@
       inf: as.inflation / PCT, ret: as.ret / PCT, infOn, inflation: as.inflation, retPct: as.ret,
       ratioLow: as.ratioLow / PCT, ratioHigh: as.ratioHigh / PCT,
       detail: D, answers: a,
-      retireAge, olderStop, rehireUntil, pensionSelf, pensionSpouse, returnIncome, changeOff, changeLate, changedIncome,
+      retireAge, olderStop, rehireUntil, pensionSelf, pensionSpouse, returnIncome, changeOff, changeLate, changePast, changedIncome,
       loanView, loanMonthly, loanBalance, loanYearly, loanEndAge, loanPaidOff, loanMismatch,
       insuredDeath, insuredDisability, insurancePending, disabilityPending, insuredIncomeOn, bandDeath: isNone(bandDeath) ? null : bandDeath, otherLoanBand: isNone(otherLoanBand) ? null : otherLoanBand,
       anyInsurance: anyInsurance(a), insuredDeathOn,
@@ -620,6 +624,6 @@
   window.KSP = {
     need, needList, needPoints, dataReady, DUMMY, RULES, YEN_PER_MAN, YEN_PER_SEN, TENTHS, PCT, MONTHS, round1,
     LIVING_KEYS, LIVING_SHARES, splitLiving, loanFromOrigin, loanEndAgeMax, loanEndAgeMin, loanCurrentFrom, loanCurrentProvisional, loanSwitchToCurrent, hasInsurance, anyInsurance, regionOf, regionRent,
-    EDU_PLAN, detailDefaults, detailOf, resolve, provisional, SECTION_KEYS, wageReady, WAGE_FREE, needsWage, spouseLeaveByPlan, spousePlanDecides,
+    EDU_PLAN, EMPLOYEE_LIKE, detailDefaults, detailOf, resolve, provisional, SECTION_KEYS, wageReady, WAGE_FREE, needsWage, spouseLeaveByPlan, spousePlanDecides,
   };
 })();

@@ -2,7 +2,7 @@
  * 正本は data/*.json です。`python3 scripts/build_data.py` で作り直します。
  */
 window.KSDATA = {
-  "generated": "2026-12-23",
+  "generated": "2026-12-24",
   "sources": {
     "nenkin_izoku_kiso": {
       "name": "遺族基礎年金（受給要件・対象者・年金額）",
@@ -232,8 +232,8 @@ window.KSDATA = {
       "name": "iDeCoの概要",
       "publisher": "厚生労働省",
       "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/kyoshutsu/ideco.html",
-      "year": "2026年9月時点",
-      "checked": "2026-09-16"
+      "year": "2026年12月時点",
+      "checked": "2026-12-24"
     },
     "jhf_flat35": {
       "name": "2025年度 フラット35利用者調査",
@@ -879,28 +879,28 @@ window.KSDATA = {
     },
     "ideco.kaishain": {
       "label": "iDeCo 会社員（企業年金なし）の拠出限度額",
-      "value": "月 23,000円（2026年12月からは月 62,000円）",
-      "note": "2026年12月1日の改正で、企業年金の有無にかかわらず月62,000円に一本化されます（企業年金がある人は、その分と合わせて62,000円）。",
+      "value": "月 62,000円",
+      "note": "2026年12月1日の改正で引き上げられました。企業年金がある人は、その掛金などを引いた額までです。",
       "src": "mhlw_ideco",
-      "raw": 23000
+      "raw": 62000
     },
     "ideco.jieigyou": {
       "label": "iDeCo 自営業・フリーランスの拠出限度額",
-      "value": "月 68,000円（2026年12月からは月 75,000円）",
+      "value": "月 75,000円",
       "note": "国民年金基金の掛金や付加保険料と合わせた額の上限です。",
       "src": "mhlw_ideco",
-      "raw": 68000
+      "raw": 75000
     },
     "ideco.fuyou": {
       "label": "iDeCo 専業主婦（夫）の拠出限度額",
-      "value": "月 23,000円（2026年12月以降も据え置き）",
+      "value": "月 23,000円",
       "note": "所得税を納めていない場合、掛金の所得控除による軽減はありません。",
       "src": "mhlw_ideco",
       "raw": 23000
     },
     "ideco.age": {
       "label": "iDeCo に加入できる年齢",
-      "value": "原則20歳以上65歳未満（2026年12月からは70歳になるまで）",
+      "value": "原則20歳以上65歳未満（60歳以上70歳未満でも、条件を満たせば続けられます）",
       "note": "受け取りは60歳から75歳の間です。60歳時点で通算加入者等期間が10年に満たないと、開始できる年齢が繰り下がります。",
       "src": "mhlw_ideco",
       "raw": 65

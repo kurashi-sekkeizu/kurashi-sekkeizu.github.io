@@ -691,6 +691,7 @@
     if (x.ev === "travel") return `毎年の旅行・レジャー（年${man(x.amount)}・${x.age}歳まで。いまの年齢で終わっているため入れていません）`;
     if (x.ev === "spend") return `${x.age}歳の大きな出費${x.label ? `「${x.label}」` : ""}（約${man(x.amount)}。${why}入れていません）`;
     // 転職・独立：仕事をやめる年齢以後（model/plan.js の changeLate。第12巡 B12-中2）
+    if (x.ev === "change" && x.why === "past") return `${x.age}歳の転職・独立（${why}入れていません）`;
     if (x.ev === "change") return `${x.age}歳の転職・独立（仕事をやめる年齢（${x.retireAge}歳）以後のため入れていません）`;
     return `${x.age}歳の${SKIPPED_NAMES[x.ev]}（${why}入れていません）`;
   }

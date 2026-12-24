@@ -290,6 +290,7 @@
     if (plan.changeOff !== null && inSpan(plan.changeOff)) lifeEvents.push({ offset: plan.changeOff, ev: "change", args: { option: W.changeIncome }, kind: "work", amount: 0 });
     // 仕事をやめる年齢以後の転職・独立は入れない（model/plan.js の changeLate）。外したことを残す（第12巡 B12-中2）
     if (plan.changeLate) skip("change", Number(W.changeAge) - age, "afterRetire", { retireAge: plan.retireAge });
+    if (plan.changePast) skip("change", Number(W.changeAge) - age, "past");
     // 住宅ローン以外の借入れの完済
     D.loans.forEach((l) => {
       const off = Number(l.endAge) - age;

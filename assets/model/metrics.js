@@ -253,7 +253,8 @@
       loan: { monthly: D.loans.reduce((t, l) => t + (age < Number(l.endAge) ? Number(l.monthly) : 0), 0), source: D.loans.length ? "detail" : a.otherLoan === "yes" ? "provisional" : "none" },
       // 旅行は「何歳まで」より前の年だけ（model/yearly.js の expenseTravelAt と同じ判定。以前は過ぎていても入れていた。2026-10-31 A8-2）
       other: { monthly: (Number(D.spend.travel) > 0 && age < Number(D.spend.travelUntil) ? Number(D.spend.travel) : 0) / MONTHS + (model.sched.care && model.sched.care.fromAge === age ? model.sched.care.monthly : 0), source: D.set.spend || D.set.family ? "detail" : "none" },
-      incomeMonthly: p0.income / MONTHS,
+      // その年の一時金（退職金）は入れない。支出の側（毎月の額）とそろえる。以前は退職の年に「手取り 月166.7万円」と出た（2026-12-24 K4）
+      incomeMonthly: (p0.income - p0.inc.lump) / MONTHS,
     };
     current.total = ["living", "homeLoan", "housing", "edu", "car", "loan", "other"].reduce((t, k) => t + current[k].monthly, 0);
     return current;
@@ -473,7 +474,7 @@
    * 回答から「関係しそうか」だけを見る。対象かどうか・額は判定しない（CLAUDE.md §1-10）。並びは data/support.json の順。
    * 計算には足さない（受け取れるか分からない額で見通しを良く見せない） */
   const HIRED = ["employee", "part", "short", "leave"];          // 雇用保険に入っている見込みの働き方（公務員は共済で別）
-  const EMPLOYEE_POOL = ["employee", "civil"];                   // 厚生年金に入る働き方（配偶者がこれなら、働いていない人は第3号）
+  const EMPLOYEE_POOL = P_.EMPLOYEE_LIKE;                       // 厚生年金に入る働き方（配偶者がこれなら、働いていない人は第3号）。年金の計算（model/plan.js）と同じ。以前は時短・育休中を外していた（2026-12-24 K9）
   // 国民年金の第1号被保険者の見込み：60歳未満で、自営業、または働いていなくて配偶者が会社員・公務員でない
   const firstCategory = (w, other, age) => age < R.supportKokunenUntil && (w === "self" || (w === "none" && !EMPLOYEE_POOL.includes(other)));
   function supportOf(plan, model) {
@@ -492,8 +493,9 @@
       ikujiMenjo: first && (planned || plan.kidsNow.some((k) => k < R.supportInfantUntil)),
       // 大学・専門学校へ進む予定の子が、まだ進学前か在学中
       shugaku: kidIdx.some((i) => model.eduPlanOf(i).univ !== "none" && plan.kids[i] < model.independAge(i) && model.independAge(i) > univFrom),
-      koukou: plan.kids.some((k) => k <= R.supportChildUntil),
-      fuyou: !plan.spouse && plan.kids.some((k) => k <= R.supportChildUntil),
+      // いまいる子で見る（plan.kids は、これから生まれる予定の子を年齢マイナスで含む。予定だけの人に出していた。2026-12-24 K9）
+      koukou: plan.kidsNow.some((k) => k <= R.supportChildUntil),
+      fuyou: !plan.spouse && plan.kidsNow.some((k) => k <= R.supportChildUntil),
       kougaku: true,
       kaigoService: Boolean(sched.care),
       kaigoKyugyo: Boolean(sched.care) && (HIRED.includes(plan.work) || plan.work === "civil"),
